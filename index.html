@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>フィルーラ リフティングチャレンジ</title>
+  <!-- Google Fonts: 小学生にも読みやすい丸ゴシックフォント -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"M PLUS Rounded 1c"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* 画面切り替え時のふわっとスライドイン */
+    @keyframes tabFadeSlide {
+      0% {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-tab-in {
+      animation: tabFadeSlide 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* カードが下からポンッと順番に飛び出すアニメーション */
+    @keyframes cardPopIn {
+      0% {
+        opacity: 0;
+        transform: translateY(16px) scale(0.96);
+      }
+      70% {
+        opacity: 1;
+        transform: translateY(-2px) scale(1.01);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-card-pop {
+      opacity: 0;
+      animation: cardPopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* エンブレムの輝き＆やさしい浮遊アニメーション */
+    @keyframes emblemFloat {
+      0%, 100% {
+        transform: translateY(0) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-2.5px) rotate(1.5deg);
+      }
+    }
+    .animate-emblem {
+      animation: emblemFloat 3.2s ease-in-out infinite;
+    }
+
+    /* サッカーボールが弾むアニメーション */
+    @keyframes ballBounce {
+      0%, 100% {
+        transform: translateY(0) rotate(0deg);
+      }
+      40% {
+        transform: translateY(-6px) rotate(15deg);
+      }
+      70% {
+        transform: translateY(-2px) rotate(-8deg);
+      }
+    }
+    .animate-ball-bounce {
+      display: inline-block;
+      animation: ballBounce 1.6s ease-in-out infinite;
+    }
+
+    /* 数字が増えたときのポンッと弾む反応 */
+    @keyframes numBump {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.28); color: #16a34a; }
+      100% { transform: scale(1); }
+    }
+    .animate-num-bump {
+      animation: numBump 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* 自己ベスト達成時のゴールド発光パルス */
+    @keyframes goldGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.45);
+      }
+      50% {
+        box-shadow: 0 0 18px 4px rgba(251, 191, 36, 0.55);
+      }
+    }
+    .animate-gold-glow {
+      animation: goldGlow 1.8s ease-in-out infinite;
+    }
+
+    /* お祝いモーダルのポップイン演出 */
+    @keyframes modalPop {
+      0% {
+        opacity: 0;
+        transform: scale(0.75) translateY(20px);
+      }
+      65% {
+        opacity: 1;
+        transform: scale(1.04) translateY(-4px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .animate-modal-pop {
+      animation: modalPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 紙吹雪の落下アニメーション */
+    @keyframes confettiFall {
+      0% {
+        opacity: 1;
+        transform: translateY(-20px) rotate(0deg) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(420px) rotate(540deg) scale(0.8);
+      }
+    }
+    .confetti-piece {
+      position: absolute;
+      top: -12px;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+
+    /* スマホ操作向けの快適化スタイル */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .pb-safe {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    @keyframes sheetSlideUp {
+      0% {
+        opacity: 0;
+        transform: translateY(100%);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-sheet-up {
+      animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased overflow-x-hidden pb-36 md:pb-12 select-none">
+
+  <!-- =========================================================
+       ヘッダー（スマホで見やすいコンパクト1段レイアウト）
+  ========================================================= -->
+  <header class="bg-gradient-to-r from-green-700 via-emerald-600 to-green-700 text-white shadow-md sticky top-0 z-30 border-b-2 border-amber-400">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2">
+      <!-- アプリタイトル ＆ フィルーラ公式エンブレム -->
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div class="w-11 h-11 sm:w-15 sm:h-15 rounded-xl sm:rounded-2xl bg-black border-2 border-amber-400 p-0.5 sm:p-1 flex items-center justify-center shadow-md shrink-0 animate-emblem">
+          <!-- フィルーラ公式エンブレム（直接描画SVG） -->
+          <svg viewBox="0 0 240 245" class="w-full h-full" role="img" aria-label="Firula Futebol 公式エンブレム">
+            <defs>
+              <linearGradient id="hdr-gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#b8892c" />
+                <stop offset="30%" stop-color="#f7e29c" />
+                <stop offset="55%" stop-color="#c89635" />
+                <stop offset="82%" stop-color="#f3d682" />
+                <stop offset="100%" stop-color="#9c6f1c" />
+              </linearGradient>
+              <linearGradient id="hdr-f-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="45%" stop-color="#f6dc8e" />
+                <stop offset="100%" stop-color="#c49230" />
+              </linearGradient>
+              <path id="hdr-ribbon-path" d="M 52 203 Q 120 183 188 203" />
+            </defs>
+            <!-- 外枠シールド（ゴールド） -->
+            <path d="M 32 30 Q 120 10 208 30 C 208 134 177 187 120 220 C 63 187 32 134 32 30 Z" fill="url(#hdr-gold-grad)" />
+            <!-- 内側シールド（ブラック） -->
+            <path d="M 41 37 Q 120 19 199 37 C 199 131 171 180 120 210 C 69 180 41 131 41 37 Z" fill="#050505" />
+            <!-- 上部：Firula -->
+            <text x="120" y="64" text-anchor="middle" fill="url(#hdr-gold-grad)" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="bold" font-size="27" letter-spacing="1.5">Firula</text>
+            <!-- 昇る太陽の光線（9本） -->
+            <g fill="url(#hdr-gold-grad)">
+              <polygon points="120,64 115,81 125,81" />
+              <polygon points="105,67 104,82 112,80" />
+              <polygon points="135,67 128,80 136,82" />
+              <polygon points="91,74 94,87 102,82" />
+              <polygon points="149,74 138,82 146,87" />
+              <polygon points="81,84 88,93 93,86" />
+              <polygon points="159,84 147,86 152,93" />
+              <polygon points="75,94 85,96 87,90" />
+              <polygon points="165,94 153,90 155,96" />
+              <!-- 太陽の外半円 -->
+              <path d="M 96 96 A 24 24 0 0 1 144 96 Z" />
+            </g>
+            <!-- 太陽の内半円（黒） -->
+            <path d="M 103 96 A 17 17 0 0 1 137 96 Z" fill="#050505" />
+            <!-- 水平ゴールドバー -->
+            <rect x="39" y="94" width="162" height="6" fill="url(#hdr-gold-grad)" />
+            <!-- 中央の大きな「F」 -->
+            <g stroke-linecap="round" stroke-linejoin="round">
+              <path d="M 78 122 C 88 109, 126 113, 166 109 C 160 118, 142 120, 125 120 L 111 165 C 106 181, 91 187, 80 179 C 74 174, 78 162, 89 164 C 95 165, 96 172, 91 175 M 95 144 L 138 144" fill="none" stroke="url(#hdr-gold-grad)" stroke-width="11.5" />
+              <path d="M 78 122 C 88 109, 126 113, 166 109 C 160 118, 142 120, 125 120 L 111 165 C 106 181, 91 187, 80 179 C 74 174, 78 162, 89 164 C 95 165, 96 172, 91 175 M 95 144 L 138 144" fill="none" stroke="url(#hdr-f-grad)" stroke-width="5.5" />
+            </g>
+            <!-- 下部リボン折り返し -->
+            <polygon points="22,193 52,186 52,220 22,226 32,209" fill="#050505" stroke="url(#hdr-gold-grad)" stroke-width="3.5" stroke-linejoin="round" />
+            <polygon points="218,193 188,186 188,220 218,226 208,209" fill="#050505" stroke="url(#hdr-gold-grad)" stroke-width="3.5" stroke-linejoin="round" />
+            <!-- 下部リボン本体 -->
+            <path d="M 43 185 Q 120 165 197 185 L 197 214 Q 120 194 43 214 Z" fill="#050505" stroke="url(#hdr-gold-grad)" stroke-width="4" stroke-linejoin="round" />
+            <text fill="url(#hdr-gold-grad)" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="16.5" letter-spacing="0.6">
+              <textPath href="#hdr-ribbon-path" startOffset="50%" text-anchor="middle">Firula Futebol</textPath>
+            </text>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <span class="inline-flex items-center gap-1 text-[9px] sm:text-xs font-extrabold tracking-wider bg-black text-amber-300 border border-amber-400/80 px-2 py-0.2 rounded-full leading-tight">
+            <span>★</span>
+            <span>FIRULA FUTEBOL</span>
+          </span>
+          <h1 class="text-[13px] sm:text-2xl font-extrabold leading-tight tracking-tight drop-shadow-sm truncate">
+            フィルーラ リフティングチャレンジ
+          </h1>
+        </div>
+      </div>
+
+      <!-- 現在のプレイヤー表示バッジ（タップで選手クイック切り替え） -->
+      <button
+        type="button"
+        onclick="openPlayerSwitcherModal()"
+        class="bg-white/15 hover:bg-white/25 active:scale-95 transition-all border border-white/35 rounded-2xl px-2.5 sm:px-3.5 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2.5 text-left shrink-0 shadow-xs"
+        title="選手をえらぶ"
+      >
+        <span id="header-player-avatar" class="text-xl sm:text-2xl leading-none">🦁</span>
+        <div class="leading-tight">
+          <div class="text-[9px] sm:text-[10px] text-green-100 font-bold flex items-center gap-0.5">
+            <span><ruby>選手<rt>せんしゅ</rt></ruby></span>
+            <span class="text-amber-300">▼</span>
+          </div>
+          <div class="text-xs sm:text-base font-extrabold flex items-center gap-1">
+            <span id="header-player-name" class="max-w-[4.5rem] sm:max-w-none truncate">ハルト</span>
+            <span id="header-player-grade" class="text-[10px] sm:text-xs bg-white text-green-700 px-1.5 py-0.5 rounded-full font-extrabold">1年</span>
+          </div>
+        </div>
+      </button>
+    </div>
+
+    <!-- PC・タブレット用ナビゲーションタブ -->
+    <nav class="hidden md:block bg-green-800/40 border-t border-white/15">
+      <div class="max-w-4xl mx-auto px-4 flex gap-2 py-2">
+        <button type="button" data-tab="ranking" onclick="switchTab('ranking')" class="nav-btn flex-1 py-2.5 px-4 rounded-xl font-extrabold text-base flex items-center justify-center gap-2 transition-all">
+          <span>🏆</span> <span>ランキング</span>
+        </button>
+        <button type="button" data-tab="input" onclick="switchTab('input')" class="nav-btn flex-1 py-2.5 px-4 rounded-xl font-extrabold text-base flex items-center justify-center gap-2 transition-all">
+          <span>✏️</span> <span><ruby>記録<rt>きろく</rt></ruby><ruby>入力<rt>にゅうりょく</rt></ruby></span>
+        </button>
+        <button type="button" data-tab="mydata" onclick="switchTab('mydata')" class="nav-btn flex-1 py-2.5 px-4 rounded-xl font-extrabold text-base flex items-center justify-center gap-2 transition-all">
+          <span>📊</span> <span>マイデータ</span>
+        </button>
+        <button type="button" data-tab="register" onclick="switchTab('register')" class="nav-btn flex-1 py-2.5 px-4 rounded-xl font-extrabold text-base flex items-center justify-center gap-2 transition-all">
+          <span>👤</span> <span><ruby>選手<rt>せんしゅ</rt></ruby><ruby>登録<rt>とうろく</rt></ruby></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- =========================================================
+       メインコンテンツエリア
+  ========================================================= -->
+  <main class="max-w-4xl mx-auto px-3 sm:px-4 pt-3.5 sm:pt-5 space-y-4 sm:space-y-6">
+
+    <!-- =======================================================
+         画面①：ランキング機能（今月の伸びしろ / 総合 / 部位別 / 学年別）
+    ======================================================= -->
+    <section id="view-ranking" class="space-y-4 sm:space-y-5">
+      <!-- ランキング種類切り替えエリア -->
+      <div class="bg-white rounded-3xl p-3.5 sm:p-5 shadow-sm border border-slate-200/80 space-y-3.5 sm:space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base sm:text-xl font-extrabold text-slate-800 flex items-center gap-1.5 sm:gap-2">
+            <span class="text-xl sm:text-2xl">🏆</span>
+            <span>ランキングを<ruby>見<rt>み</rt></ruby>る</span>
+          </h2>
+          <span class="text-[11px] sm:text-xs font-bold text-green-700 bg-green-100 px-2.5 py-1 rounded-full">
+            タップで<ruby>詳細<rt>しょうさい</rt></ruby>へ
+          </span>
+        </div>
+
+        <!-- 目玉：今月の伸びしろランキングボタン -->
+        <button
+          type="button"
+          id="rank-mode-growth"
+          onclick="setRankingMode('growth')"
+          class="w-full text-left p-3 sm:p-4 rounded-2xl border-2 transition-all flex items-center justify-between gap-2.5 shadow-sm active:scale-[0.99]"
+        >
+          <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-xl sm:text-2xl shadow shrink-0">
+              🚀
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1">
+                <span class="text-sm sm:text-lg font-extrabold text-slate-900">
+                  <ruby>今月<rt>こんげつ</rt></ruby>の<ruby>伸<rt>の</rt></ruby>びしろ
+                </span>
+                <span class="text-[10px] sm:text-[11px] font-extrabold bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full">
+                  ★<ruby>注目<rt>ちゅうもく</rt></ruby>！
+                </span>
+              </div>
+              <p class="text-[11px] sm:text-sm text-slate-600 font-bold mt-0.5 leading-snug">
+                1<ruby>年生<rt>ねんせい</rt></ruby>でも1<ruby>位<rt>い</rt></ruby>がねらえる！ふえた<ruby>回数<rt>かいすう</rt></ruby>ランキング
+              </p>
+            </div>
+          </div>
+          <span id="rank-check-growth" class="text-lg sm:text-xl font-extrabold text-green-600 shrink-0">●</span>
+        </button>
+
+        <!-- 総合 ＆ 部位別 切り替えボタン -->
+        <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
+          <button
+            type="button"
+            id="rank-mode-total"
+            onclick="setRankingMode('total')"
+            class="p-3 sm:p-3.5 rounded-2xl border-2 transition-all flex items-center justify-center gap-1.5 font-extrabold text-xs sm:text-base active:scale-95"
+          >
+            <span class="text-lg sm:text-xl">👑</span>
+            <span><ruby>総合<rt>そうごう</rt></ruby>（10<ruby>部位<rt>ぶい</rt></ruby>）</span>
+          </button>
+
+          <button
+            type="button"
+            id="rank-mode-part"
+            onclick="setRankingMode('part')"
+            class="p-3 sm:p-3.5 rounded-2xl border-2 transition-all flex items-center justify-center gap-1.5 font-extrabold text-xs sm:text-base active:scale-95"
+          >
+            <span class="text-lg sm:text-xl">🎯</span>
+            <span><ruby>部位別<rt>ぶいべつ</rt></ruby></span>
+          </button>
+        </div>
+
+        <!-- 部位別選択パネル（部位別モード時のみ表示） -->
+        <div id="part-filter-container" class="hidden pt-2 border-t border-slate-100 space-y-2">
+          <div class="text-xs font-extrabold text-slate-500">
+            どの<ruby>部位<rt>ぶい</rt></ruby>のランキングを<ruby>見<rt>み</rt></ruby>る？
+          </div>
+          <div id="part-filter-buttons" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <!-- JSで10部位ボタンを生成 -->
+          </div>
+        </div>
+
+        <!-- 学年別フィルター（スマホでスッと横スクロールできるピル型タブ） -->
+        <div class="pt-2 border-t border-slate-100 space-y-1.5">
+          <div class="text-xs font-extrabold text-slate-500 flex items-center gap-1">
+            <span>🎒</span>
+            <span><ruby>学年<rt>がくねん</rt></ruby>でしぼりこむ</span>
+          </div>
+          <div id="grade-filter-buttons" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            <!-- JSで全学年・1年〜6年ボタンを生成 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ランキング結果リスト -->
+      <div class="space-y-2.5 sm:space-y-3">
+        <div class="flex items-center justify-between px-1 gap-2">
+          <h3 id="ranking-list-title" class="text-sm sm:text-lg font-extrabold text-slate-800 truncate">
+            🚀 今月の伸びしろランキング（全学年）
+          </h3>
+          <span id="ranking-count-badge" class="text-xs font-bold text-slate-500 bg-white px-2.5 py-1 rounded-full border border-slate-200 shrink-0">
+            12名
+          </span>
+        </div>
+
+        <div id="ranking-list" class="space-y-2.5 sm:space-y-3">
+          <!-- JSでランキングカードを生成 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         画面②：プレイヤー選択 ＆ 10部位記録入力
+    ======================================================= -->
+    <section id="view-input" class="hidden space-y-4 sm:space-y-5 pb-24 md:pb-0">
+      <!-- プレイヤー選択カード -->
+      <div class="bg-white rounded-3xl p-3.5 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-base sm:text-xl font-extrabold text-slate-800 flex items-center gap-1.5 sm:gap-2">
+            <span class="text-xl sm:text-2xl">✏️</span>
+            <span>リフティング<ruby>記録<rt>きろく</rt></ruby>をつける</span>
+          </h2>
+          <button
+            type="button"
+            onclick="switchTab('register')"
+            class="text-xs sm:text-sm font-extrabold text-green-700 bg-green-100 hover:bg-green-200 px-3 py-2 rounded-xl transition-all active:scale-95 shrink-0"
+          >
+            ＋ <ruby>新規登録<rt>しんきとうろく</rt></ruby>
+          </button>
+        </div>
+
+        <!-- 選手ドロップダウン -->
+        <div class="space-y-1">
+          <label for="input-player-select" class="block text-xs font-extrabold text-slate-500">
+            じぶんの<ruby>名前<rt>なまえ</rt></ruby>をえらんでね
+          </label>
+          <select
+            id="input-player-select"
+            onchange="handlePlayerChange(this.value)"
+            class="w-full text-base sm:text-lg font-extrabold bg-slate-50 border-2 border-green-500 rounded-2xl px-3.5 py-3 text-slate-800 focus:outline-none focus:ring-4 focus:ring-green-500/20"
+          >
+            <!-- JSでオプション生成 -->
+          </select>
+        </div>
+
+        <!-- ガイドメッセージ ＆ 入力ミス修正トグル -->
+        <div class="bg-green-50 border border-green-200 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <p class="text-xs sm:text-sm text-green-900 font-bold leading-relaxed">
+            💡 <ruby>最高<rt>さいこう</rt></ruby>きろくをこえると<span class="text-amber-600 font-extrabold">「NEW RECORD!」</span>になるよ！
+          </p>
+          <label class="inline-flex items-center justify-center gap-2 text-xs font-extrabold text-slate-600 bg-white px-3 py-2 rounded-xl border border-slate-200 cursor-pointer shrink-0">
+            <input type="checkbox" id="correction-mode-toggle" class="w-4 h-4 accent-green-600 rounded" />
+            <span><ruby>数字<rt>すうじ</rt></ruby>を<ruby>直<rt>なお</rt></ruby>すモード</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 10部位入力カード一覧 -->
+      <div id="input-parts-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- JSで10部位の入力カードを生成 -->
+      </div>
+
+      <!-- PC表示用の保存ボタン（スマホは画面下部の固定バーからいつでも保存可能） -->
+      <div class="hidden md:block pt-2">
+        <button
+          type="button"
+          onclick="saveRecords()"
+          class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-extrabold text-xl shadow-lg shadow-green-600/30 flex items-center justify-center gap-2.5 transition-all active:scale-[0.98]"
+        >
+          <span class="text-2xl animate-ball-bounce">⚽</span>
+          <span>この<ruby>記録<rt>きろく</rt></ruby>を<ruby>保存<rt>ほぞん</rt></ruby>する！</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         画面③：マイデータ（10部位レーダーチャート ＆ 部位別カード）
+    ======================================================= -->
+    <section id="view-mydata" class="hidden space-y-4 sm:space-y-5">
+      <!-- プレイヤー選択 ＆ サマリー -->
+      <div class="bg-white rounded-3xl p-3.5 sm:p-5 shadow-sm border border-slate-200/80 space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <h2 class="text-base sm:text-xl font-extrabold text-slate-800 flex items-center gap-1.5 sm:gap-2">
+            <span class="text-xl sm:text-2xl">📊</span>
+            <span>マイデータ・チャート</span>
+          </h2>
+          <select
+            id="mydata-player-select"
+            onchange="handlePlayerChange(this.value)"
+            class="w-full sm:w-auto text-base font-extrabold bg-slate-50 border-2 border-slate-200 focus:border-green-500 rounded-2xl px-3.5 py-2.5 text-slate-800 focus:outline-none"
+          >
+            <!-- JSでオプション生成 -->
+          </select>
+        </div>
+
+        <!-- 3つのKPIカード -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-4">
+          <div class="bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200 rounded-2xl p-2.5 sm:p-3 text-center">
+            <div class="text-[10px] sm:text-xs font-extrabold text-green-800">
+              10<ruby>部位<rt>ぶい</rt></ruby><ruby>合計<rt>ごうけい</rt></ruby>
+            </div>
+            <div class="text-lg sm:text-3xl font-extrabold text-green-700 mt-0.5 sm:mt-1">
+              <span id="mydata-total-score">0</span><span class="text-[11px] sm:text-sm ml-0.5">回</span>
+            </div>
+          </div>
+
+          <div class="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-2.5 sm:p-3 text-center">
+            <div class="text-[10px] sm:text-xs font-extrabold text-amber-800">
+              <ruby>今月<rt>こんげつ</rt></ruby>の<ruby>伸<rt>の</rt></ruby>び
+            </div>
+            <div class="text-lg sm:text-3xl font-extrabold text-amber-600 mt-0.5 sm:mt-1">
+              +<span id="mydata-total-growth">0</span><span class="text-[11px] sm:text-sm ml-0.5">回</span>
+            </div>
+          </div>
+
+          <div class="bg-gradient-to-br from-sky-50 to-indigo-50 border border-sky-200 rounded-2xl p-2.5 sm:p-3 text-center">
+            <div class="text-[10px] sm:text-xs font-extrabold text-sky-800">
+              <ruby>総合<rt>そうごう</rt></ruby>じゅんい
+            </div>
+            <div class="text-lg sm:text-3xl font-extrabold text-sky-700 mt-0.5 sm:mt-1">
+              <span id="mydata-rank">1</span><span class="text-[11px] sm:text-sm ml-0.5">位</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 十角形レーダーチャート -->
+      <div class="bg-white rounded-3xl p-3.5 sm:p-6 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm sm:text-lg font-extrabold text-slate-800 flex items-center gap-1.5">
+            <span>🕸️</span>
+            <span>10<ruby>部位<rt>ぶい</rt></ruby> レーダーチャート</span>
+          </h3>
+          <span class="text-[11px] sm:text-xs font-bold text-slate-500">
+            <ruby>最高<rt>さいこう</rt></ruby>きろく
+          </span>
+        </div>
+
+        <!-- レスポンシブChart.jsコンテナ（スマホ画面幅に最適化） -->
+        <div class="relative w-full max-w-lg mx-auto h-72 sm:h-96">
+          <canvas id="radar-chart"></canvas>
+        </div>
+
+        <!-- 練習アドバイスバナー -->
+        <div id="practice-advice-box" class="bg-amber-50 border border-amber-200 rounded-2xl p-3 sm:p-3.5 flex items-start gap-2.5">
+          <span class="text-xl sm:text-2xl shrink-0">💡</span>
+          <div class="text-xs sm:text-sm font-bold text-amber-900 leading-relaxed" id="practice-advice-text">
+            バランスよく練習して、大きな十角形をつくろう！
+          </div>
+        </div>
+      </div>
+
+      <!-- チャート下：各部位の最高回数 ＆ 今月の伸び一覧カード -->
+      <div class="space-y-2.5 sm:space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-sm sm:text-lg font-extrabold text-slate-800">
+            📋 10<ruby>部位<rt>ぶい</rt></ruby>のくわしい<ruby>記録<rt>きろく</rt></ruby>
+          </h3>
+          <button
+            type="button"
+            onclick="switchTab('input')"
+            class="text-xs sm:text-sm font-extrabold text-white bg-green-600 hover:bg-green-700 px-3.5 py-2 rounded-full shadow-sm transition-all active:scale-95"
+          >
+            ✏️ <ruby>記録<rt>きろく</rt></ruby>をつける
+          </button>
+        </div>
+
+        <div id="mydata-parts-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3">
+          <!-- JSで10部位の詳細カードを生成 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         画面④：選手新規登録 ＆ コーチ・管理メニュー
+    ======================================================= -->
+    <section id="view-register" class="hidden space-y-6">
+      <!-- 新規プレイヤー登録フォーム -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-5">
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-800 flex items-center gap-2">
+          <span class="text-2xl">🎉</span>
+          <span>あたらしい<ruby>選手<rt>せんしゅ</rt></ruby>を<ruby>登録<rt>とうろく</rt></ruby>する</span>
+        </h2>
+
+        <!-- ニックネーム入力 -->
+        <div class="space-y-2">
+          <label for="new-player-name" class="block text-sm font-extrabold text-slate-700">
+            1. ニックネーム（<ruby>呼<rt>よ</rt></ruby>び<ruby>名<rt>な</rt></ruby>）
+          </label>
+          <input
+            type="text"
+            id="new-player-name"
+            maxlength="12"
+            placeholder="例：タクミ、あおい"
+            class="w-full text-lg font-extrabold bg-slate-50 border-2 border-slate-200 focus:border-green-500 rounded-2xl px-4 py-3.5 text-slate-800 focus:outline-none"
+          />
+        </div>
+
+        <!-- 学年選択（1年生〜6年生） -->
+        <div class="space-y-2">
+          <div class="text-sm font-extrabold text-slate-700">
+            2. <ruby>学年<rt>がくねん</rt></ruby>をえらぶ
+          </div>
+          <div id="new-grade-buttons" class="grid grid-cols-3 gap-2.5">
+            <!-- JSで1年〜6年ボタンを生成 -->
+          </div>
+        </div>
+
+        <!-- アイコン選択 -->
+        <div class="space-y-2">
+          <div class="text-sm font-extrabold text-slate-700">
+            3. マークをえらぶ
+          </div>
+          <div id="new-avatar-buttons" class="grid grid-cols-4 sm:grid-cols-8 gap-2.5">
+            <!-- JSでアバターボタンを生成 -->
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onclick="registerNewPlayer()"
+          class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-extrabold text-lg shadow-lg shadow-green-600/25 transition-all active:scale-[0.98]"
+        >
+          ⚽ メンバーに<ruby>登録<rt>とうろく</rt></ruby>する！
+        </button>
+      </div>
+
+      <!-- コーチ・保護者・テスト用管理メニュー -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+          <span class="text-xl">🛠️</span>
+          <span>コーチ・<ruby>管理<rt>かんり</rt></ruby>メニュー</span>
+        </h3>
+        <p class="text-xs sm:text-sm text-slate-600 font-bold leading-relaxed">
+          <ruby>毎月<rt>まいつき</rt></ruby>1<ruby>日<rt>にち</rt></ruby>に「<ruby>新月<rt>しんげつ</rt></ruby>スタート」をおすと、<ruby>全員<rt>ぜんいん</rt></ruby>の「<ruby>今月<rt>こんげつ</rt></ruby>の<ruby>伸<rt>の</rt></ruby>びしろ」が＋0<ruby>回<rt>かい</rt></ruby>から再スタートします。
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            type="button"
+            onclick="confirmResetBaseline()"
+            class="py-3.5 px-4 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 transition-all active:scale-95"
+          >
+            <span>📅</span>
+            <span><ruby>基準記録<rt>きじゅんきろく</rt></ruby>をリセット（<ruby>新月<rt>しんげつ</rt></ruby>スタート）</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="confirmResetDemoData()"
+            class="py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 transition-all active:scale-95"
+          >
+            <span>🔄</span>
+            <span>サンプルデータにもどす</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       スマホ用：記録入力タブ表示時のフローティング保存ボタン
+  ========================================================= -->
+  <div
+    id="mobile-floating-save"
+    style="bottom: calc(5rem + env(safe-area-inset-bottom, 0px));"
+    class="hidden md:hidden fixed inset-x-0 px-3 z-30 pointer-events-none"
+  >
+    <button
+      type="button"
+      onclick="saveRecords()"
+      class="pointer-events-auto w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-green-600 to-emerald-600 text-white font-extrabold text-base shadow-xl shadow-green-900/30 ring-2 ring-white/90 flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
+    >
+      <span class="text-xl animate-ball-bounce">⚽</span>
+      <span>この<ruby>記録<rt>きろく</rt></ruby>を<ruby>保存<rt>ほぞん</rt></ruby>する！</span>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       スマホ・タブレット用 下部固定ナビゲーションバー
+  ========================================================= -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] z-40 pb-safe">
+    <div class="grid grid-cols-4 gap-1 px-1.5 pt-1.5">
+      <button type="button" data-tab="ranking" onclick="switchTab('ranking')" class="mobile-nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 font-extrabold text-[11px] transition-all">
+        <span class="text-xl leading-none">🏆</span>
+        <span>ランキング</span>
+      </button>
+      <button type="button" data-tab="input" onclick="switchTab('input')" class="mobile-nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 font-extrabold text-[11px] transition-all">
+        <span class="text-xl leading-none">✏️</span>
+        <span><ruby>記録<rt>きろく</rt></ruby><ruby>入力<rt>にゅうりょく</rt></ruby></span>
+      </button>
+      <button type="button" data-tab="mydata" onclick="switchTab('mydata')" class="mobile-nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 font-extrabold text-[11px] transition-all">
+        <span class="text-xl leading-none">📊</span>
+        <span>マイデータ</span>
+      </button>
+      <button type="button" data-tab="register" onclick="switchTab('register')" class="mobile-nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 font-extrabold text-[11px] transition-all">
+        <span class="text-xl leading-none">👤</span>
+        <span><ruby>選手<rt>せんしゅ</rt></ruby><ruby>登録<rt>とうろく</rt></ruby></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       モーダル⓪：スマホ片手操作向け 選手クイック切り替えシート
+  ========================================================= -->
+  <div id="player-switcher-modal" onclick="if(event.target === this) closePlayerSwitcherModal()" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[82vh] flex flex-col shadow-2xl border-t-2 sm:border-2 border-green-500 animate-sheet-up pb-safe">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">⚽</span>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">
+            <ruby>選手<rt>せんしゅ</rt></ruby>をえらぶ
+          </h3>
+        </div>
+        <button
+          type="button"
+          onclick="closePlayerSwitcherModal()"
+          class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold flex items-center justify-center"
+          aria-label="とじる"
+        >
+          ✕
+        </button>
+      </div>
+      <div id="player-switcher-list" class="p-3 overflow-y-auto space-y-2 flex-1">
+        <!-- JSで選手一覧を生成 -->
+      </div>
+      <div class="p-3 border-t border-slate-100 bg-slate-50 rounded-b-none sm:rounded-b-3xl">
+        <button
+          type="button"
+          onclick="closePlayerSwitcherModal(); switchTab('register');"
+          class="w-full py-3 rounded-2xl bg-green-600 text-white font-extrabold text-sm flex items-center justify-center gap-1.5 active:scale-95 transition-all"
+        >
+          <span>＋</span>
+          <span>あたらしい<ruby>選手<rt>せんしゅ</rt></ruby>を<ruby>登録<rt>とうろく</rt></ruby>する</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       モーダル①：自己ベスト更新（NEW RECORD!）お祝いモーダル
+  ========================================================= -->
+  <div id="celebration-modal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border-4 border-amber-400 space-y-4 relative overflow-hidden animate-modal-pop">
+      <!-- 紙吹雪エフェクト描画エリア -->
+      <div id="confetti-container" class="absolute inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+      <div class="relative z-20 inline-flex items-center gap-1.5 bg-black text-amber-300 border border-amber-400 font-extrabold text-sm px-4 py-1.5 rounded-full shadow animate-bounce">
+        <span>✨</span>
+        <span>FIRULA NEW RECORD!</span>
+        <span>✨</span>
+      </div>
+
+      <div class="relative z-20 space-y-1.5">
+        <div class="w-24 h-24 mx-auto rounded-2xl bg-black border-2 border-amber-400 p-1.5 shadow-lg flex items-center justify-center animate-emblem">
+          <!-- お祝いモーダル用 フィルーラ公式エンブレム（直接描画SVG） -->
+          <svg viewBox="0 0 240 245" class="w-full h-full" role="img" aria-label="Firula Futebol 公式エンブレム">
+            <defs>
+              <linearGradient id="mdl-gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#b8892c" />
+                <stop offset="30%" stop-color="#f7e29c" />
+                <stop offset="55%" stop-color="#c89635" />
+                <stop offset="82%" stop-color="#f3d682" />
+                <stop offset="100%" stop-color="#9c6f1c" />
+              </linearGradient>
+              <linearGradient id="mdl-f-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="45%" stop-color="#f6dc8e" />
+                <stop offset="100%" stop-color="#c49230" />
+              </linearGradient>
+              <path id="mdl-ribbon-path" d="M 52 203 Q 120 183 188 203" />
+            </defs>
+            <path d="M 32 30 Q 120 10 208 30 C 208 134 177 187 120 220 C 63 187 32 134 32 30 Z" fill="url(#mdl-gold-grad)" />
+            <path d="M 41 37 Q 120 19 199 37 C 199 131 171 180 120 210 C 69 180 41 131 41 37 Z" fill="#050505" />
+            <text x="120" y="64" text-anchor="middle" fill="url(#mdl-gold-grad)" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="bold" font-size="27" letter-spacing="1.5">Firula</text>
+            <g fill="url(#mdl-gold-grad)">
+              <polygon points="120,64 115,81 125,81" />
+              <polygon points="105,67 104,82 112,80" />
+              <polygon points="135,67 128,80 136,82" />
+              <polygon points="91,74 94,87 102,82" />
+              <polygon points="149,74 138,82 146,87" />
+              <polygon points="81,84 88,93 93,86" />
+              <polygon points="159,84 147,86 152,93" />
+              <polygon points="75,94 85,96 87,90" />
+              <polygon points="165,94 153,90 155,96" />
+              <path d="M 96 96 A 24 24 0 0 1 144 96 Z" />
+            </g>
+            <path d="M 103 96 A 17 17 0 0 1 137 96 Z" fill="#050505" />
+            <rect x="39" y="94" width="162" height="6" fill="url(#mdl-gold-grad)" />
+            <g stroke-linecap="round" stroke-linejoin="round">
+              <path d="M 78 122 C 88 109, 126 113, 166 109 C 160 118, 142 120, 125 120 L 111 165 C 106 181, 91 187, 80 179 C 74 174, 78 162, 89 164 C 95 165, 96 172, 91 175 M 95 144 L 138 144" fill="none" stroke="url(#mdl-gold-grad)" stroke-width="11.5" />
+              <path d="M 78 122 C 88 109, 126 113, 166 109 C 160 118, 142 120, 125 120 L 111 165 C 106 181, 91 187, 80 179 C 74 174, 78 162, 89 164 C 95 165, 96 172, 91 175 M 95 144 L 138 144" fill="none" stroke="url(#mdl-f-grad)" stroke-width="5.5" />
+            </g>
+            <polygon points="22,193 52,186 52,220 22,226 32,209" fill="#050505" stroke="url(#mdl-gold-grad)" stroke-width="3.5" stroke-linejoin="round" />
+            <polygon points="218,193 188,186 188,220 218,226 208,209" fill="#050505" stroke="url(#mdl-gold-grad)" stroke-width="3.5" stroke-linejoin="round" />
+            <path d="M 43 185 Q 120 165 197 185 L 197 214 Q 120 194 43 214 Z" fill="#050505" stroke="url(#mdl-gold-grad)" stroke-width="4" stroke-linejoin="round" />
+            <text fill="url(#mdl-gold-grad)" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="16.5" letter-spacing="0.6">
+              <textPath href="#mdl-ribbon-path" startOffset="50%" text-anchor="middle">Firula Futebol</textPath>
+            </text>
+          </svg>
+        </div>
+        <h3 class="text-2xl font-extrabold text-slate-900 pt-1">
+          <ruby>自己<rt>じこ</rt></ruby>ベスト<ruby>更新<rt>こうしん</rt></ruby>！
+        </h3>
+        <p id="celebration-player-text" class="text-sm font-bold text-slate-600">
+          すごいぞ！新記録を達成したよ！
+        </p>
+      </div>
+
+      <!-- 更新した部位リスト -->
+      <div id="celebration-records-list" class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2 max-h-52 overflow-y-auto text-left">
+        <!-- JSで更新部位を挿入 -->
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button
+          type="button"
+          onclick="closeCelebrationModal('mydata')"
+          class="py-3.5 px-4 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-extrabold text-sm sm:text-base shadow transition-all active:scale-95"
+        >
+          📊 チャートを<ruby>見<rt>み</rt></ruby>る
+        </button>
+        <button
+          type="button"
+          onclick="closeCelebrationModal('ranking')"
+          class="py-3.5 px-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-sm sm:text-base shadow transition-all active:scale-95"
+        >
+          🏆 ランキングへ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       モーダル②：カスタム確認ダイアログ（confirm()代替）
+  ========================================================= -->
+  <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="confirm-modal-title" class="text-lg font-extrabold text-slate-900">確認</h3>
+      <p id="confirm-modal-message" class="text-sm font-bold text-slate-600 leading-relaxed"></p>
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button
+          type="button"
+          onclick="closeConfirmModal()"
+          class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm"
+        >
+          やめる
+        </button>
+        <button
+          type="button"
+          id="confirm-modal-ok-btn"
+          class="py-3 px-4 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-extrabold text-sm"
+        >
+          OK！
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       トースト通知（alert()代替）
+  ========================================================= -->
+  <div id="toast-banner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white px-5 py-3 rounded-2xl shadow-xl font-extrabold text-sm flex items-center gap-2 max-w-[90vw]">
+    <span id="toast-icon">⚽</span>
+    <span id="toast-message">保存しました！</span>
+  </div>
+
+  <!-- =========================================================
+       アプリケーションロジック（JavaScript）
+  ========================================================= -->
+  <script>
+    /**
+     * リフティング対象10部位の定義
+     */
+    const BODY_PARTS = [
+      { id: 'instep', name: 'インステップ', ruby: 'インステップ', icon: '👟', tip: '足のこうの平らなところ' },
+      { id: 'chonchon', name: 'チョンチョン', ruby: 'チョンチョン', icon: '⚡', tip: 'つま先よりでリズムよく' },
+      { id: 'inside', name: 'インサイド', ruby: 'インサイド', icon: '🦶', tip: '足の内側の広いところ' },
+      { id: 'outside', name: 'アウトサイド', ruby: 'アウトサイド', icon: '🔄', tip: '足の外側の小指あたり' },
+      { id: 'thigh', name: 'モモ', ruby: 'モモ', icon: '🦵', tip: 'ひざより上の平らなところ' },
+      { id: 'head', name: '頭', ruby: '<ruby>頭<rt>あたま</rt></ruby>', icon: '🗣️', tip: 'おでこの生えぎわあたり' },
+      { id: 'shoulder', name: '肩', ruby: '<ruby>肩<rt>かた</rt></ruby>', icon: '💪', tip: 'うでのつけねのあたり' },
+      { id: 'heel', name: 'かかと', ruby: 'かかと', icon: '🔙', tip: '足のうしろ側でけり上げる' },
+      { id: 'shin', name: 'スネ', ruby: 'スネ', icon: '🛡️', tip: 'ひざと足首のあいだ' },
+      { id: 'toe', name: 'つま先', ruby: 'つま<ruby>先<rt>さき</rt></ruby>', icon: '🎯', tip: '足のゆび先のところ' }
+    ];
+
+    const AVATAR_OPTIONS = ['🦁', '🐯', '⚡', '🔥', '🦅', '🐬', '🌟', '⚽'];
+    const STORAGE_KEY = 'filula_lifting_challenge_v1';
+
+    /**
+     * 初回起動時の架空スクール生データ（1年生〜6年生まで12名分）
+     * 低学年でも「今月の伸びしろ」で1位を狙えるリアルなバランスに設定
+     */
+    function getInitialPlayers() {
+      return [
+        {
+          id: 'p1',
+          name: 'ハルト',
+          grade: 1,
+          avatar: '🦁',
+          best:     { instep: 12, chonchon: 18, inside: 5, outside: 3, thigh: 8, head: 3, shoulder: 2, heel: 1, shin: 1, toe: 4 },
+          baseline: { instep: 4,  chonchon: 7,  inside: 2, outside: 1, thigh: 3, head: 1, shoulder: 0, heel: 0, shin: 0, toe: 2 }
+        },
+        {
+          id: 'p2',
+          name: 'メイ',
+          grade: 1,
+          avatar: '🌟',
+          best:     { instep: 9,  chonchon: 14, inside: 4, outside: 2, thigh: 6, head: 2, shoulder: 1, heel: 1, shin: 0, toe: 3 },
+          baseline: { instep: 5,  chonchon: 8,  inside: 2, outside: 1, thigh: 3, head: 1, shoulder: 0, heel: 0, shin: 0, toe: 2 }
+        },
+        {
+          id: 'p3',
+          name: 'ソウマ',
+          grade: 2,
+          avatar: '⚡',
+          best:     { instep: 22, chonchon: 30, inside: 10, outside: 6, thigh: 14, head: 6, shoulder: 4, heel: 2, shin: 2, toe: 8 },
+          baseline: { instep: 11, chonchon: 16, inside: 5,  outside: 3, thigh: 7,  head: 3, shoulder: 2, heel: 1, shin: 1, toe: 4 }
+        },
+        {
+          id: 'p4',
+          name: 'ユイ',
+          grade: 2,
+          avatar: '🐬',
+          best:     { instep: 18, chonchon: 24, inside: 8, outside: 5, thigh: 11, head: 5, shoulder: 3, heel: 2, shin: 1, toe: 6 },
+          baseline: { instep: 12, chonchon: 16, inside: 5, outside: 3, thigh: 7,  head: 3, shoulder: 2, heel: 1, shin: 1, toe: 4 }
+        },
+        {
+          id: 'p5',
+          name: 'リク',
+          grade: 3,
+          avatar: '🐯',
+          best:     { instep: 38, chonchon: 45, inside: 16, outside: 10, thigh: 24, head: 10, shoulder: 6, heel: 4, shin: 3, toe: 12 },
+          baseline: { instep: 28, chonchon: 34, inside: 12, outside: 7,  thigh: 18, head: 7,  shoulder: 4, heel: 3, shin: 2, toe: 9 }
+        },
+        {
+          id: 'p6',
+          name: 'コハル',
+          grade: 3,
+          avatar: '⚽',
+          best:     { instep: 32, chonchon: 40, inside: 14, outside: 8, thigh: 20, head: 8, shoulder: 5, heel: 3, shin: 2, toe: 10 },
+          baseline: { instep: 24, chonchon: 30, inside: 10, outside: 6, thigh: 15, head: 6, shoulder: 3, heel: 2, shin: 1, toe: 8 }
+        },
+        {
+          id: 'p7',
+          name: 'アオト',
+          grade: 4,
+          avatar: '🔥',
+          best:     { instep: 56, chonchon: 65, inside: 25, outside: 16, thigh: 35, head: 15, shoulder: 9, heel: 6, shin: 5, toe: 18 },
+          baseline: { instep: 46, chonchon: 54, inside: 20, outside: 13, thigh: 28, head: 12, shoulder: 7, heel: 4, shin: 4, toe: 15 }
+        },
+        {
+          id: 'p8',
+          name: 'ヒナタ',
+          grade: 4,
+          avatar: '🦅',
+          best:     { instep: 48, chonchon: 58, inside: 21, outside: 14, thigh: 30, head: 12, shoulder: 7, heel: 5, shin: 4, toe: 15 },
+          baseline: { instep: 41, chonchon: 50, inside: 18, outside: 12, thigh: 25, head: 10, shoulder: 6, heel: 4, shin: 3, toe: 13 }
+        },
+        {
+          id: 'p9',
+          name: 'レン',
+          grade: 5,
+          avatar: '⚡',
+          best:     { instep: 82, chonchon: 90, inside: 36, outside: 24, thigh: 48, head: 22, shoulder: 14, heel: 10, shin: 8, toe: 26 },
+          baseline: { instep: 72, chonchon: 80, inside: 31, outside: 20, thigh: 42, head: 19, shoulder: 12, heel: 8,  shin: 7, toe: 23 }
+        },
+        {
+          id: 'p10',
+          name: 'サクラ',
+          grade: 5,
+          avatar: '🌟',
+          best:     { instep: 74, chonchon: 84, inside: 32, outside: 20, thigh: 44, head: 18, shoulder: 12, heel: 8, shin: 6, toe: 22 },
+          baseline: { instep: 66, chonchon: 75, inside: 28, outside: 17, thigh: 38, head: 15, shoulder: 10, heel: 7, shin: 5, toe: 19 }
+        },
+        {
+          id: 'p11',
+          name: 'カイト',
+          grade: 6,
+          avatar: '🦁',
+          best:     { instep: 120, chonchon: 130, inside: 52, outside: 35, thigh: 68, head: 32, shoulder: 20, heel: 15, shin: 12, toe: 38 },
+          baseline: { instep: 108, chonchon: 118, inside: 47, outside: 31, thigh: 62, head: 28, shoulder: 18, heel: 13, shin: 10, toe: 35 }
+        },
+        {
+          id: 'p12',
+          name: 'ミナト',
+          grade: 6,
+          avatar: '🔥',
+          best:     { instep: 105, chonchon: 115, inside: 45, outside: 30, thigh: 60, head: 28, shoulder: 18, heel: 12, shin: 10, toe: 32 },
+          baseline: { instep: 96,  chonchon: 106, inside: 41, outside: 27, thigh: 54, head: 25, shoulder: 16, heel: 11, shin: 9,  toe: 29 }
+        }
+      ];
+    }
+
+    /**
+     * アプリケーション状態管理
+     */
+    let state = {
+      players: [],
+      selectedPlayerId: 'p1',
+      activeTab: 'ranking',
+      rankingMode: 'growth', // 'growth' | 'total' | 'part'
+      rankingPartId: 'instep',
+      rankingGrade: 'all',   // 'all' | 1 | 2 | 3 | 4 | 5 | 6
+      newPlayerGrade: 1,
+      newPlayerAvatar: '⚽'
+    };
+
+    let radarChartInstance = null;
+    let confirmCallback = null;
+    let toastTimer = null;
+
+    /**
+     * データの読み込み・保存
+     */
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.players) && parsed.players.length > 0) {
+            state.players = parsed.players;
+            state.selectedPlayerId = parsed.selectedPlayerId || parsed.players[0].id;
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('Failed to load from localStorage:', e);
+      }
+      // 初回または破損時はサンプルデータをセット
+      state.players = getInitialPlayers();
+      state.selectedPlayerId = state.players[0].id;
+      saveData();
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          players: state.players,
+          selectedPlayerId: state.selectedPlayerId
+        }));
+      } catch (e) {
+        console.error('Failed to save to localStorage:', e);
+      }
+    }
+
+    /**
+     * ユーティリティ計算関数
+     */
+    function getSelectedPlayer() {
+      return state.players.find(p => p.id === state.selectedPlayerId) || state.players[0];
+    }
+
+    function getTotalBest(player) {
+      return BODY_PARTS.reduce((sum, part) => sum + (Number(player.best[part.id]) || 0), 0);
+    }
+
+    function getTotalBaseline(player) {
+      return BODY_PARTS.reduce((sum, part) => sum + (Number(player.baseline[part.id]) || 0), 0);
+    }
+
+    function getTotalGrowth(player) {
+      return Math.max(0, getTotalBest(player) - getTotalBaseline(player));
+    }
+
+    function getPartGrowth(player, partId) {
+      return Math.max(0, (Number(player.best[partId]) || 0) - (Number(player.baseline[partId]) || 0));
+    }
+
+    /**
+     * 画面タブ切り替え
+     */
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+
+      // セクション表示切り替え（アニメーション再発火付き）
+      ['ranking', 'input', 'mydata', 'register'].forEach(name => {
+        const el = document.getElementById(`view-${name}`);
+        if (el) {
+          if (name === tabName) {
+            el.classList.remove('hidden', 'animate-tab-in');
+            void el.offsetWidth; // リフローさせてアニメーションを再トリガー
+            el.classList.add('animate-tab-in');
+          } else {
+            el.classList.add('hidden');
+            el.classList.remove('animate-tab-in');
+          }
+        }
+      });
+
+      // PCナビボタンのアクティブ状態更新
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = isActive
+          ? 'nav-btn flex-1 py-2.5 px-4 rounded-xl font-extrabold text-base flex items-center justify-center gap-2 transition-all bg-white text-green-700 shadow'
+          : 'nav-btn flex-1 py-2.5 px-4 rounded-xl font-extrabold text-base flex items-center justify-center gap-2 transition-all text-white/90 hover:bg-white/15';
+      });
+
+      // モバイル下部ナビボタンのアクティブ状態更新
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = isActive
+          ? 'mobile-nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 font-extrabold text-[11px] transition-all bg-green-600 text-white shadow-sm'
+          : 'mobile-nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 font-extrabold text-[11px] transition-all text-slate-500 hover:bg-slate-100';
+      });
+
+      // スマホ用フローティング保存ボタンの表示制御（記録入力タブのときだけ表示）
+      const floatingSave = document.getElementById('mobile-floating-save');
+      if (floatingSave) {
+        floatingSave.classList.toggle('hidden', tabName !== 'input');
+      }
+
+      // タブごとの再描画
+      if (tabName === 'ranking') renderRanking();
+      if (tabName === 'input') renderInputView();
+      if (tabName === 'mydata') renderMyDataView();
+      if (tabName === 'register') renderRegisterView();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * スマホ片手操作用：選手クイック切り替えシートの開閉
+     */
+    function openPlayerSwitcherModal() {
+      const listEl = document.getElementById('player-switcher-list');
+      if (!listEl) return;
+
+      const sorted = state.players
+        .slice()
+        .sort((a, b) => a.grade - b.grade || a.name.localeCompare(b.name, 'ja'));
+
+      listEl.innerHTML = sorted.map(p => {
+        const isSelected = p.id === state.selectedPlayerId;
+        return `
+          <button
+            type="button"
+            onclick="selectPlayerFromSheet('${p.id}')"
+            class="w-full p-3 rounded-2xl border-2 transition-all flex items-center justify-between gap-3 active:scale-[0.98] ${
+              isSelected
+                ? 'border-green-600 bg-green-50 shadow-xs'
+                : 'border-slate-200 bg-white hover:bg-slate-50'
+            }"
+          >
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-2xl shrink-0">
+                ${p.avatar}
+              </span>
+              <div class="text-left min-w-0">
+                <div class="font-extrabold text-base text-slate-900 truncate">${p.name}</div>
+                <div class="text-xs font-bold text-slate-500">小学${p.grade}年生 ・ 合計 ${getTotalBest(p)}回</div>
+              </div>
+            </div>
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full shrink-0 ${
+              isSelected ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-500'
+            }">
+              ${isSelected ? '選択中' : 'えらぶ'}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('player-switcher-modal').classList.remove('hidden');
+    }
+
+    function closePlayerSwitcherModal() {
+      document.getElementById('player-switcher-modal').classList.add('hidden');
+    }
+
+    function selectPlayerFromSheet(playerId) {
+      handlePlayerChange(playerId);
+      closePlayerSwitcherModal();
+      const player = getSelectedPlayer();
+      if (player) {
+        showToast(player.avatar, `${player.name}選手（${player.grade}年）に切り替えました！`);
+      }
+    }
+
+    /**
+     * プレイヤー選択の同期（ヘッダー・入力画面・マイデータ画面）
+     */
+    function syncPlayerSelectors() {
+      const player = getSelectedPlayer();
+      if (!player) return;
+
+      const headerAvatar = document.getElementById('header-player-avatar');
+      const headerName = document.getElementById('header-player-name');
+      const headerGrade = document.getElementById('header-player-grade');
+      if (headerAvatar) headerAvatar.textContent = player.avatar;
+      if (headerName) headerName.textContent = player.name;
+      if (headerGrade) headerGrade.textContent = `${player.grade}年`;
+
+      const sortedPlayers = state.players
+        .slice()
+        .sort((a, b) => a.grade - b.grade || a.name.localeCompare(b.name, 'ja'));
+
+      const optionsHtml = sortedPlayers
+        .map(p => `<option value="${p.id}">${p.avatar} ${p.name}（小学${p.grade}年生）</option>`)
+        .join('');
+
+      ['input-player-select', 'mydata-player-select'].forEach(selectId => {
+        const selectEl = document.getElementById(selectId);
+        if (selectEl) {
+          selectEl.innerHTML = optionsHtml;
+          selectEl.value = player.id;
+        }
+      });
+    }
+
+    /**
+     * プレイヤー変更時の処理
+     */
+    function handlePlayerChange(playerId) {
+      if (!state.players.some(p => p.id === playerId)) return;
+      state.selectedPlayerId = playerId;
+      saveData();
+      syncPlayerSelectors();
+
+      if (state.activeTab === 'input') renderInputView();
+      if (state.activeTab === 'mydata') renderMyDataView();
+      if (state.activeTab === 'ranking') renderRanking();
+    }
+
+    /**
+     * =========================================================
+     * 画面①：ランキングコントロール ＆ 描画
+     * =========================================================
+     */
+    function initRankingControls() {
+      // 10部位フィルターボタン生成
+      const partContainer = document.getElementById('part-filter-buttons');
+      if (partContainer) {
+        partContainer.innerHTML = BODY_PARTS.map(part => `
+          <button
+            type="button"
+            data-part="${part.id}"
+            onclick="setRankingPart('${part.id}')"
+            class="part-filter-btn py-2 px-2.5 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1 transition-all active:scale-95"
+          >
+            <span>${part.icon}</span>
+            <span class="truncate">${part.name}</span>
+          </button>
+        `).join('');
+      }
+
+      // 学年フィルターボタン生成
+      const gradeContainer = document.getElementById('grade-filter-buttons');
+      if (gradeContainer) {
+        const grades = [
+          { val: 'all', label: '全学年' },
+          { val: 1, label: '1年' },
+          { val: 2, label: '2年' },
+          { val: 3, label: '3年' },
+          { val: 4, label: '4年' },
+          { val: 5, label: '5年' },
+          { val: 6, label: '6年' }
+        ];
+        gradeContainer.innerHTML = grades.map(g => `
+          <button
+            type="button"
+            data-grade="${g.val}"
+            onclick="setRankingGrade('${g.val}')"
+            class="grade-filter-btn shrink-0 py-2 px-3.5 rounded-full border text-xs sm:text-sm font-extrabold transition-all active:scale-95"
+          >
+            ${g.label}
+          </button>
+        `).join('');
+      }
+    }
+
+    function setRankingMode(mode) {
+      state.rankingMode = mode;
+      renderRanking();
+    }
+
+    function setRankingPart(partId) {
+      state.rankingPartId = partId;
+      renderRanking();
+    }
+
+    function setRankingGrade(grade) {
+      state.rankingGrade = grade === 'all' ? 'all' : Number(grade);
+      renderRanking();
+    }
+
+    function renderRanking() {
+      const growthBtn = document.getElementById('rank-mode-growth');
+      const growthCheck = document.getElementById('rank-check-growth');
+      const totalBtn = document.getElementById('rank-mode-total');
+      const partBtn = document.getElementById('rank-mode-part');
+      const partContainer = document.getElementById('part-filter-container');
+
+      // モードボタンのスタイル更新
+      if (growthBtn && growthCheck) {
+        const isGrowth = state.rankingMode === 'growth';
+        growthBtn.className = isGrowth
+          ? 'w-full text-left p-3 sm:p-4 rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-amber-50 to-orange-50 transition-all flex items-center justify-between gap-2.5 shadow-sm active:scale-[0.99]'
+          : 'w-full text-left p-3 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 transition-all flex items-center justify-between gap-2.5 active:scale-[0.99]';
+        growthCheck.textContent = isGrowth ? '●' : '○';
+        growthCheck.className = isGrowth
+          ? 'text-lg sm:text-xl font-extrabold text-amber-500 shrink-0'
+          : 'text-lg sm:text-xl font-extrabold text-slate-300 shrink-0';
+      }
+
+      if (totalBtn) {
+        const isTotal = state.rankingMode === 'total';
+        totalBtn.className = isTotal
+          ? 'p-3 sm:p-3.5 rounded-2xl border-2 border-green-600 bg-green-600 text-white shadow-sm transition-all flex items-center justify-center gap-1.5 font-extrabold text-xs sm:text-base active:scale-95'
+          : 'p-3 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition-all flex items-center justify-center gap-1.5 font-extrabold text-xs sm:text-base active:scale-95';
+      }
+
+      if (partBtn) {
+        const isPart = state.rankingMode === 'part';
+        partBtn.className = isPart
+          ? 'p-3 sm:p-3.5 rounded-2xl border-2 border-green-600 bg-green-600 text-white shadow-sm transition-all flex items-center justify-center gap-1.5 font-extrabold text-xs sm:text-base active:scale-95'
+          : 'p-3 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition-all flex items-center justify-center gap-1.5 font-extrabold text-xs sm:text-base active:scale-95';
+      }
+
+      // 部位別パネル表示切り替え
+      if (partContainer) {
+        partContainer.classList.toggle('hidden', state.rankingMode !== 'part');
+      }
+
+      // 部位ボタンハイライト
+      document.querySelectorAll('.part-filter-btn').forEach(btn => {
+        const active = btn.dataset.part === state.rankingPartId;
+        btn.className = active
+          ? 'part-filter-btn py-2 px-2.5 rounded-xl border-2 border-green-600 bg-green-50 text-green-800 text-xs font-extrabold flex items-center justify-center gap-1 shadow-xs'
+          : 'part-filter-btn py-2 px-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-extrabold flex items-center justify-center gap-1';
+      });
+
+      // 学年ボタンハイライト
+      document.querySelectorAll('.grade-filter-btn').forEach(btn => {
+        const active = String(btn.dataset.grade) === String(state.rankingGrade);
+        btn.className = active
+          ? 'grade-filter-btn shrink-0 py-2 px-3.5 rounded-full border-2 border-green-600 bg-green-600 text-white text-xs sm:text-sm font-extrabold shadow-xs'
+          : 'grade-filter-btn shrink-0 py-2 px-3.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-extrabold';
+      });
+
+      // 学年フィルタリング
+      const filteredPlayers = state.rankingGrade === 'all'
+        ? state.players.slice()
+        : state.players.filter(p => Number(p.grade) === Number(state.rankingGrade));
+
+      // スコア計算＆ソート
+      const selectedPart = BODY_PARTS.find(p => p.id === state.rankingPartId) || BODY_PARTS[0];
+      const ranked = filteredPlayers.map(player => {
+        let score = 0;
+        let subInfo = '';
+        if (state.rankingMode === 'growth') {
+          score = getTotalGrowth(player);
+          subInfo = `合計 ${getTotalBest(player)}回`;
+        } else if (state.rankingMode === 'total') {
+          score = getTotalBest(player);
+          subInfo = `今月 +${getTotalGrowth(player)}回`;
+        } else {
+          score = Number(player.best[selectedPart.id]) || 0;
+          subInfo = `今月 +${getPartGrowth(player, selectedPart.id)}回`;
+        }
+        return { player, score, subInfo };
+      }).sort((a, b) => b.score - a.score || getTotalBest(b.player) - getTotalBest(a.player));
+
+      // タイトル＆人数バッジ更新
+      const gradeLabel = state.rankingGrade === 'all' ? '全学年' : `小学${state.rankingGrade}年生`;
+      const titleEl = document.getElementById('ranking-list-title');
+      if (titleEl) {
+        if (state.rankingMode === 'growth') {
+          titleEl.textContent = `🚀 今月の伸びしろランキング（${gradeLabel}）`;
+        } else if (state.rankingMode === 'total') {
+          titleEl.textContent = `👑 総合ランキング（${gradeLabel}）`;
+        } else {
+          titleEl.textContent = `${selectedPart.icon} ${selectedPart.name} ランキング（${gradeLabel}）`;
+        }
+      }
+
+      const countBadge = document.getElementById('ranking-count-badge');
+      if (countBadge) {
+        countBadge.textContent = `${ranked.length}名`;
+      }
+
+      // ランキングカード一覧描画
+      const listEl = document.getElementById('ranking-list');
+      if (!listEl) return;
+
+      if (ranked.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center border border-slate-200 space-y-2">
+            <div class="text-3xl">⚽</div>
+            <div class="font-extrabold text-slate-700">この学年の選手はまだ登録されていません</div>
+            <button type="button" onclick="switchTab('register')" class="mt-2 inline-flex items-center gap-1 bg-green-600 text-white text-xs font-extrabold px-4 py-2.5 rounded-full">
+              ＋ 選手を登録する
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = ranked.map((item, index) => {
+        const rank = index + 1;
+        const isMe = item.player.id === state.selectedPlayerId;
+        const animDelay = Math.min(index * 45, 450);
+
+        // 1〜3位のメダル装飾（ゴールド・シルバー・ブロンズ）
+        let rankBadge = `<span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 text-slate-600 font-extrabold text-sm sm:text-base flex items-center justify-center shrink-0">${rank}</span>`;
+        let cardAccent = 'border-slate-200 bg-white';
+
+        if (rank === 1) {
+          rankBadge = `<span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-300 via-yellow-400 to-amber-500 text-slate-900 font-extrabold text-lg sm:text-xl flex items-center justify-center shadow-sm shrink-0">🥇</span>`;
+          cardAccent = 'border-amber-400 bg-gradient-to-r from-amber-50/80 via-white to-amber-50/40';
+        } else if (rank === 2) {
+          rankBadge = `<span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-slate-200 via-slate-300 to-slate-400 text-slate-900 font-extrabold text-lg sm:text-xl flex items-center justify-center shadow-sm shrink-0">🥈</span>`;
+          cardAccent = 'border-slate-300 bg-gradient-to-r from-slate-100/70 via-white to-white';
+        } else if (rank === 3) {
+          rankBadge = `<span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-orange-200 via-amber-600/40 to-orange-300 text-amber-950 font-extrabold text-lg sm:text-xl flex items-center justify-center shadow-sm shrink-0">🥉</span>`;
+          cardAccent = 'border-orange-300 bg-gradient-to-r from-orange-50/70 via-white to-white';
+        }
+
+        if (isMe) {
+          cardAccent += ' ring-2 ring-green-500';
+        }
+
+        const scorePrefix = state.rankingMode === 'growth' ? '+' : '';
+        const scoreColor = state.rankingMode === 'growth' ? 'text-amber-600' : 'text-green-700';
+
+        return `
+          <button
+            type="button"
+            onclick="inspectPlayerFromRanking('${item.player.id}')"
+            style="animation-delay: ${animDelay}ms;"
+            class="animate-card-pop w-full text-left rounded-2xl p-3 sm:p-4 border-2 ${cardAccent} shadow-xs hover:shadow-md transition-all flex items-center justify-between gap-2.5 active:scale-[0.99]"
+          >
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              ${rankBadge}
+              <span class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-center text-xl sm:text-2xl shrink-0">
+                ${item.player.avatar}
+              </span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-extrabold text-sm sm:text-base text-slate-900 truncate">${item.player.name}</span>
+                  <span class="text-[10px] sm:text-xs font-extrabold bg-green-100 text-green-800 px-2 py-0.5 rounded-full shrink-0">
+                    ${item.player.grade}年
+                  </span>
+                  ${isMe ? '<span class="text-[10px] font-extrabold bg-green-600 text-white px-1.5 py-0.5 rounded-full shrink-0">じぶん</span>' : ''}
+                </div>
+                <div class="text-[11px] sm:text-xs font-bold text-slate-500 mt-0.5">
+                  ${item.subInfo}
+                </div>
+              </div>
+            </div>
+
+            <div class="text-right shrink-0">
+              <div class="text-lg sm:text-2xl font-extrabold ${scoreColor} leading-none">
+                ${scorePrefix}${item.score}<span class="text-[11px] sm:text-xs font-bold text-slate-500 ml-0.5">回</span>
+              </div>
+              <div class="text-[10px] font-bold text-slate-400 mt-1">チャートを見る ›</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function inspectPlayerFromRanking(playerId) {
+      state.selectedPlayerId = playerId;
+      saveData();
+      syncPlayerSelectors();
+      switchTab('mydata');
+    }
+
+    /**
+     * =========================================================
+     * 画面②：10部位 記録入力フォーム描画 ＆ 操作
+     * =========================================================
+     */
+    function renderInputView() {
+      const player = getSelectedPlayer();
+      const grid = document.getElementById('input-parts-grid');
+      if (!player || !grid) return;
+
+      grid.innerHTML = BODY_PARTS.map((part, idx) => {
+        const bestVal = Number(player.best[part.id]) || 0;
+        const growthVal = getPartGrowth(player, part.id);
+        const animDelay = idx * 35;
+
+        return `
+          <div
+            id="input-card-${part.id}"
+            style="animation-delay: ${animDelay}ms;"
+            class="animate-card-pop bg-white rounded-2xl p-3.5 shadow-xs border-2 border-slate-200 transition-all space-y-2.5"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-green-50 border border-green-200 flex items-center justify-center text-xl shrink-0">
+                  ${part.icon}
+                </span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-sm sm:text-base text-slate-900 truncate">${part.ruby}</div>
+                  <div class="text-[10px] sm:text-[11px] font-bold text-slate-400 truncate">${part.tip}</div>
+                </div>
+              </div>
+
+              <div class="text-right shrink-0">
+                <span id="new-badge-${part.id}" class="hidden text-[10px] font-extrabold bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full shadow-xs">
+                  ★NEW!
+                </span>
+                <div id="best-label-${part.id}" class="text-xs font-extrabold text-slate-500">
+                  最高 <span class="text-green-700">${bestVal}</span>回
+                  <span class="text-[10px] text-amber-600">(+${growthVal})</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 片手で押しやすいステップボタン ＆ 数値入力 -->
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                onclick="stepInput('${part.id}', -1)"
+                class="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-90 text-slate-700 font-extrabold text-lg flex items-center justify-center shrink-0 transition-all"
+                aria-label="${part.name}を1へらす"
+              >
+                −
+              </button>
+
+              <div class="relative flex-1">
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="9999"
+                  id="input-part-${part.id}"
+                  value="${bestVal}"
+                  oninput="onRecordInputLive('${part.id}')"
+                  onfocus="this.select()"
+                  class="w-full h-11 text-center text-xl font-extrabold bg-slate-50 border-2 border-slate-200 focus:border-green-500 focus:bg-white rounded-xl text-slate-900 focus:outline-none transition-all"
+                />
+              </div>
+
+              <button
+                type="button"
+                onclick="stepInput('${part.id}', 1)"
+                class="w-11 h-11 rounded-xl bg-green-100 hover:bg-green-200 active:scale-90 text-green-800 font-extrabold text-lg flex items-center justify-center shrink-0 transition-all"
+                aria-label="${part.name}を1ふやす"
+              >
+                ＋
+              </button>
+
+              <button
+                type="button"
+                onclick="stepInput('${part.id}', 5)"
+                class="h-11 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-90 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center shrink-0 shadow-xs transition-all"
+                aria-label="${part.name}を5ふやす"
+              >
+                +5
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function stepInput(partId, delta) {
+      const input = document.getElementById(`input-part-${partId}`);
+      if (!input) return;
+      const current = Math.max(0, parseInt(input.value, 10) || 0);
+      const next = Math.max(0, current + delta);
+      input.value = next;
+
+      // 数値が弾むリアクション
+      input.classList.remove('animate-num-bump');
+      void input.offsetWidth;
+      input.classList.add('animate-num-bump');
+
+      onRecordInputLive(partId);
+    }
+
+    function onRecordInputLive(partId) {
+      const player = getSelectedPlayer();
+      const input = document.getElementById(`input-part-${partId}`);
+      const card = document.getElementById(`input-card-${partId}`);
+      const badge = document.getElementById(`new-badge-${partId}`);
+      if (!player || !input || !card || !badge) return;
+
+      const entered = Math.max(0, parseInt(input.value, 10) || 0);
+      const oldBest = Number(player.best[partId]) || 0;
+      const isCorrectionMode = document.getElementById('correction-mode-toggle')?.checked;
+
+      if (!isCorrectionMode && entered > oldBest) {
+        badge.classList.remove('hidden');
+        card.classList.remove('border-slate-200');
+        card.classList.add('border-amber-400', 'bg-amber-50/40', 'animate-gold-glow');
+      } else {
+        badge.classList.add('hidden');
+        card.classList.remove('border-amber-400', 'bg-amber-50/40', 'animate-gold-glow');
+        card.classList.add('border-slate-200');
+      }
+    }
+
+    /**
+     * 記録の保存（自己ベスト更新判定 ＆ 修正モード対応）
+     */
+    function saveRecords() {
+      const player = getSelectedPlayer();
+      if (!player) return;
+
+      const isCorrectionMode = document.getElementById('correction-mode-toggle').checked;
+      const brokenRecords = [];
+
+      BODY_PARTS.forEach(part => {
+        const input = document.getElementById(`input-part-${part.id}`);
+        if (!input) return;
+        const entered = Math.max(0, parseInt(input.value, 10) || 0);
+        const oldBest = Number(player.best[part.id]) || 0;
+
+        if (isCorrectionMode) {
+          player.best[part.id] = entered;
+          if ((Number(player.baseline[part.id]) || 0) > entered) {
+            player.baseline[part.id] = entered;
+          }
+        } else if (entered > oldBest) {
+          // 自己ベスト更新！
+          player.best[part.id] = entered;
+          brokenRecords.push({
+            id: part.id,
+            name: part.name,
+            icon: part.icon,
+            oldBest: oldBest,
+            newBest: entered,
+            diff: entered - oldBest
+          });
+        }
+      });
+
+      saveData();
+      syncPlayerSelectors();
+      renderInputView();
+
+      if (isCorrectionMode) {
+        document.getElementById('correction-mode-toggle').checked = false;
+        showToast('✅', `${player.name}選手の記録を修正しました！`);
+        return;
+      }
+
+      if (brokenRecords.length > 0) {
+        // NEW RECORD お祝いモーダルを表示
+        openCelebrationModal(player, brokenRecords);
+      } else {
+        showToast('👏', 'ナイスチャレンジ！自己ベスト更新まであと少し！');
+      }
+    }
+
+    function openCelebrationModal(player, brokenRecords) {
+      document.getElementById('celebration-player-text').textContent =
+        `${player.avatar} ${player.name}選手（${player.grade}年）が ${brokenRecords.length}しゅもくで新記録！`;
+
+      const listEl = document.getElementById('celebration-records-list');
+      listEl.innerHTML = brokenRecords.map(rec => `
+        <div class="flex items-center justify-between bg-white rounded-xl px-3.5 py-2.5 border border-amber-200">
+          <div class="flex items-center gap-2 font-extrabold text-slate-800 text-sm">
+            <span class="text-lg">${rec.icon}</span>
+            <span>${rec.name}</span>
+          </div>
+          <div class="text-right">
+            <span class="text-xs font-bold text-slate-400 line-through mr-1">${rec.oldBest}回</span>
+            <span class="text-base font-extrabold text-green-600">${rec.newBest}回</span>
+            <span class="ml-1 text-xs font-extrabold bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full">+${rec.diff}</span>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('celebration-modal').classList.remove('hidden');
+      launchConfetti();
+    }
+
+    /**
+     * 自己ベスト達成時の紙吹雪アニメーション生成
+     */
+    function launchConfetti() {
+      const container = document.getElementById('confetti-container');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const colors = ['#facc15', '#22c55e', '#38bdf8', '#fb923c', '#f43f5e', '#a855f7'];
+      const shapes = ['●', '★', '▲', '■', '⚽'];
+
+      for (let i = 0; i < 36; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti-piece font-extrabold';
+        piece.textContent = shapes[i % shapes.length];
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.color = colors[i % colors.length];
+        piece.style.fontSize = `${10 + Math.random() * 10}px`;
+        piece.style.animationDuration = `${1.4 + Math.random() * 1.4}s`;
+        piece.style.animationDelay = `${Math.random() * 0.45}s`;
+        container.appendChild(piece);
+      }
+    }
+
+    function closeCelebrationModal(nextTab) {
+      document.getElementById('celebration-modal').classList.add('hidden');
+      const container = document.getElementById('confetti-container');
+      if (container) container.innerHTML = '';
+      if (nextTab) switchTab(nextTab);
+    }
+
+    /**
+     * 数値を0から目標値まで滑らかにカウントアップ表示するヘルパー
+     */
+    function animateCountUp(elementId, targetValue, duration = 550) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const startTime = performance.now();
+      const target = Number(targetValue) || 0;
+
+      function update(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // easeOutQuart
+        const eased = 1 - Math.pow(1 - progress, 4);
+        el.textContent = Math.round(target * eased);
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        } else {
+          el.textContent = target;
+        }
+      }
+      requestAnimationFrame(update);
+    }
+
+    /**
+     * =========================================================
+     * 画面③：マイデータ（Chart.js 10部位レーダーチャート）
+     * =========================================================
+     */
+    function renderMyDataView() {
+      const player = getSelectedPlayer();
+      if (!player) return;
+
+      // 合計・伸び・総合順位を計算
+      const totalBest = getTotalBest(player);
+      const totalGrowth = getTotalGrowth(player);
+      const sortedAll = state.players
+        .slice()
+        .sort((a, b) => getTotalBest(b) - getTotalBest(a));
+      const rank = sortedAll.findIndex(p => p.id === player.id) + 1;
+
+      animateCountUp('mydata-total-score', totalBest, 600);
+      animateCountUp('mydata-total-growth', totalGrowth, 600);
+      animateCountUp('mydata-rank', rank, 450);
+
+      // 一番回数が少ない部位を見つけて練習アドバイス表示
+      const sortedParts = BODY_PARTS
+        .map(part => ({ ...part, val: Number(player.best[part.id]) || 0 }))
+        .sort((a, b) => a.val - b.val);
+      const weakest1 = sortedParts[0];
+      const weakest2 = sortedParts[1];
+
+      document.getElementById('practice-advice-text').innerHTML = `
+        つぎは <span class="text-green-700 underline decoration-2">${weakest1.icon} ${weakest1.name}（${weakest1.val}回）</span> や
+        <span class="text-green-700 underline decoration-2">${weakest2.icon} ${weakest2.name}（${weakest2.val}回）</span> をれんしゅうすると、十角形がもっと大きくなるよ！
+      `;
+
+      // 10部位詳細カード一覧（順番にポップイン）
+      const grid = document.getElementById('mydata-parts-grid');
+      grid.innerHTML = BODY_PARTS.map((part, idx) => {
+        const bestVal = Number(player.best[part.id]) || 0;
+        const growthVal = getPartGrowth(player, part.id);
+        const isWeakest = part.id === weakest1.id;
+        const animDelay = idx * 40;
+
+        return `
+          <div style="animation-delay: ${animDelay}ms;" class="animate-card-pop bg-white rounded-2xl p-3.5 shadow-sm border-2 ${isWeakest ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200'} flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xl">${part.icon}</span>
+              ${isWeakest
+                ? '<span class="text-[10px] font-extrabold bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full">れんしゅう！</span>'
+                : `<span class="text-[11px] font-extrabold ${growthVal > 0 ? 'text-green-700 bg-green-100' : 'text-slate-400 bg-slate-100'} px-2 py-0.5 rounded-full">+${growthVal}回</span>`
+              }
+            </div>
+            <div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-700 truncate">${part.ruby}</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">
+                ${bestVal}<span class="text-xs font-bold text-slate-500 ml-0.5">回</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Chart.js レーダーチャート描画
+      renderRadarChart(player);
+    }
+
+    function renderRadarChart(player) {
+      const canvas = document.getElementById('radar-chart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      const labels = BODY_PARTS.map(p => p.name);
+      const dataValues = BODY_PARTS.map(p => Number(player.best[p.id]) || 0);
+      const maxVal = Math.max(...dataValues, 10);
+
+      if (radarChartInstance) {
+        radarChartInstance.destroy();
+      }
+
+      const isCompactMobile = window.innerWidth < 420;
+
+      radarChartInstance = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: `${player.name}の最高記録`,
+            data: dataValues,
+            backgroundColor: 'rgba(22, 163, 74, 0.25)',
+            borderColor: '#16a34a',
+            borderWidth: 3,
+            pointBackgroundColor: '#15803d',
+            pointBorderColor: '#ffffff',
+            pointBorderWidth: 2,
+            pointRadius: isCompactMobile ? 4 : 5,
+            pointHoverRadius: 7
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: isCompactMobile ? 2 : 8
+          },
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              backgroundColor: 'rgba(15, 23, 42, 0.9)',
+              titleFont: { family: '"M PLUS Rounded 1c", sans-serif', size: 13, weight: 'bold' },
+              bodyFont: { family: '"M PLUS Rounded 1c", sans-serif', size: 14, weight: 'bold' },
+              callbacks: {
+                label: (context) => ` 最高記録: ${context.raw} 回`
+              }
+            }
+          },
+          scales: {
+            r: {
+              beginAtZero: true,
+              suggestedMax: Math.ceil(maxVal * 1.1),
+              ticks: {
+                stepSize: Math.max(1, Math.ceil(maxVal / 5)),
+                backdropColor: 'transparent',
+                color: '#64748b',
+                font: {
+                  family: '"M PLUS Rounded 1c", sans-serif',
+                  size: isCompactMobile ? 9 : 11,
+                  weight: 'bold'
+                }
+              },
+              grid: {
+                color: '#cbd5e1',
+                circular: false // 十角形のクモの巣状にする
+              },
+              angleLines: {
+                color: '#cbd5e1'
+              },
+              pointLabels: {
+                color: '#1e293b',
+                padding: isCompactMobile ? 4 : 8,
+                font: {
+                  family: '"M PLUS Rounded 1c", sans-serif',
+                  size: isCompactMobile ? 10 : 12,
+                  weight: '800'
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    /**
+     * =========================================================
+     * 画面④：新規選手登録 ＆ コーチ管理機能
+     * =========================================================
+     */
+    function renderRegisterView() {
+      // 学年ボタン
+      const gradeGrid = document.getElementById('new-grade-buttons');
+      gradeGrid.innerHTML = [1, 2, 3, 4, 5, 6].map(g => {
+        const active = state.newPlayerGrade === g;
+        return `
+          <button
+            type="button"
+            onclick="selectNewGrade(${g})"
+            class="py-3.5 px-2 rounded-2xl border-2 font-extrabold text-sm sm:text-base transition-all active:scale-95 ${
+              active
+                ? 'border-green-600 bg-green-600 text-white shadow'
+                : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700'
+            }"
+          >
+            <ruby>小学<rt>しょうがく</rt></ruby>${g}<ruby>年生<rt>ねんせい</rt></ruby>
+          </button>
+        `;
+      }).join('');
+
+      // アバターボタン
+      const avatarGrid = document.getElementById('new-avatar-buttons');
+      avatarGrid.innerHTML = AVATAR_OPTIONS.map(av => {
+        const active = state.newPlayerAvatar === av;
+        return `
+          <button
+            type="button"
+            onclick="selectNewAvatar('${av}')"
+            class="h-14 rounded-2xl border-2 text-2xl flex items-center justify-center transition-all active:scale-90 ${
+              active
+                ? 'border-green-600 bg-green-50 ring-2 ring-green-500/30 scale-105'
+                : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
+            }"
+          >
+            ${av}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectNewGrade(g) {
+      state.newPlayerGrade = g;
+      renderRegisterView();
+    }
+
+    function selectNewAvatar(av) {
+      state.newPlayerAvatar = av;
+      renderRegisterView();
+    }
+
+    function registerNewPlayer() {
+      const nameInput = document.getElementById('new-player-name');
+      const rawName = (nameInput.value || '').trim();
+
+      if (!rawName) {
+        showToast('⚠️', 'ニックネームを入力してね！');
+        nameInput.focus();
+        return;
+      }
+
+      const emptyRecords = {};
+      BODY_PARTS.forEach(p => { emptyRecords[p.id] = 0; });
+
+      const newPlayer = {
+        id: 'p_' + Date.now(),
+        name: rawName,
+        grade: state.newPlayerGrade,
+        avatar: state.newPlayerAvatar,
+        best: { ...emptyRecords },
+        baseline: { ...emptyRecords }
+      };
+
+      state.players.push(newPlayer);
+      state.selectedPlayerId = newPlayer.id;
+      saveData();
+      syncPlayerSelectors();
+
+      nameInput.value = '';
+      showToast('🎉', `${newPlayer.name}選手を登録しました！記録を入力しよう！`);
+      switchTab('input');
+    }
+
+    /**
+     * 基準記録リセット（新月スタート）＆ サンプルリセット
+     */
+    function confirmResetBaseline() {
+      openConfirmModal(
+        '📅 新月スタート（基準記録リセット）',
+        '全員の「今月のスタート記録」を今の最高記録にそろえて、今月の伸びしろを ＋0回 から再スタートしますか？',
+        () => {
+          state.players.forEach(p => {
+            p.baseline = { ...p.best };
+          });
+          saveData();
+          showToast('📅', '今月の基準記録をリセットしました！新月スタート！');
+          if (state.activeTab === 'ranking') renderRanking();
+          if (state.activeTab === 'mydata') renderMyDataView();
+        }
+      );
+    }
+
+    function confirmResetDemoData() {
+      openConfirmModal(
+        '🔄 サンプルデータにもどす',
+        '1年生〜6年生までの最初のサンプルデータ（12名分）にもどしますか？',
+        () => {
+          state.players = getInitialPlayers();
+          state.selectedPlayerId = state.players[0].id;
+          saveData();
+          syncPlayerSelectors();
+          showToast('🔄', 'サンプルデータにもどしました！');
+          switchTab('ranking');
+        }
+      );
+    }
+
+    /**
+     * カスタムモーダル・トースト制御（alert/confirm不使用）
+     */
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-message').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirm-modal-ok-btn').addEventListener('click', () => {
+      const cb = confirmCallback;
+      closeConfirmModal();
+      if (typeof cb === 'function') cb();
+    });
+
+    function showToast(icon, message) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-message').textContent = message;
+      banner.classList.remove('hidden');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3200);
+    }
+
+    /**
+     * アプリ初期化
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      initRankingControls();
+      syncPlayerSelectors();
+      switchTab('ranking');
+    });
+  </script>
+</body>
+</html>
