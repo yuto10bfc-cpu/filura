@@ -905,22 +905,33 @@
   </div>
 
   <!-- =========================================================
-       アプリケーションロジック（Firebase Firestore リアルタイム共有対応）
+       アプリケーションロジック（Firebase Realtime Database リアルタイム共有対応）
   ========================================================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      updateDoc,
-      deleteDoc,
-      collection,
-      onSnapshot,
-      writeBatch
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+      getDatabase,
+      ref,
+      get,
+      set,
+      update,
+      remove,
+      onValue
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+    /**
+     * フィルーラ専用 Firebase 接続設定
+     */
+    const FIRULA_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBDnFBc0PmiTI5ieTXkoKPCyZxPEdLlkD4",
+      authDomain: "firula-lifuting.firebaseapp.com",
+      databaseURL: "https://firula-lifuting-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "firula-lifuting",
+      storageBucket: "firula-lifuting.firebasestorage.app",
+      messagingSenderId: "901539286342",
+      appId: "1:901539286342:web:167c67b195daf85a48a947",
+      measurementId: "G-T3Y9YB06FV"
+    };
 
     /**
      * リフティング対象10部位の定義
@@ -940,16 +951,13 @@
 
     const AVATAR_OPTIONS = ['🦁', '🐯', '⚡', '🔥', '🦅', '🐬', '🌟', '⚽'];
     const STORAGE_KEY = 'filula_lifting_challenge_v1';
+    const DB_ROOT = 'firula_lifting';
 
     /**
-     * Firebase 共有設定
+     * Firebase Realtime Database 状態変数
      */
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'firula-lifting-default';
-    let db = null;
-    let auth = null;
-    let currentUser = null;
+    let rtdb = null;
     let isCloudReady = false;
-    let unsubscribePlayers = null;
     let isFirstSnapshot = true;
     let lastLocalWriteTime = 0;
 
@@ -1149,88 +1157,69 @@
         manageState.className = connected ? 'text-green-700' : 'text-amber-600';
       }
       if (manageUserId) {
-        manageUserId.textContent = currentUser ? currentUser.uid : 'ローカル保存モード';
+        manageUserId.textContent = connected
+          ? 'firula-lifuting (クラウドリアルタイム同期中)'
+          : 'ローカル保存モード（オフライン）';
       }
     }
 
     /**
-     * Firestore パスヘルパー（RULE 1: /artifacts/{appId}/public/data/{collectionName} 厳守）
+     * Realtime Database パスヘルパー
      */
-    function getPlayersCollectionRef() {
-      return collection(db, 'artifacts', appId, 'public', 'data', 'players');
+    function getPlayersRef() {
+      return ref(rtdb, `${DB_ROOT}/players`);
     }
 
-    function getPlayerDocRef(playerId) {
-      return doc(db, 'artifacts', appId, 'public', 'data', 'players', playerId);
+    function getPlayerRef(playerId) {
+      return ref(rtdb, `${DB_ROOT}/players/${playerId}`);
     }
 
-    function getSettingsDocRef() {
-      return doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
+    function getSeededRef() {
+      return ref(rtdb, `${DB_ROOT}/settings/seeded`);
     }
 
     /**
      * 初回起動時のサンプルデータ自動投入（全員で1回だけ実行）
      */
     async function ensureInitialSeedData() {
-      if (!currentUser || !db) return;
+      if (!rtdb) return;
       try {
-        const settingsSnap = await getDoc(getSettingsDocRef());
-        if (settingsSnap.exists() && settingsSnap.data()?.seeded === true) {
+        const seededSnap = await get(getSeededRef());
+        if (seededSnap.exists() && seededSnap.val() === true) {
           return;
         }
-        const batch = writeBatch(db);
-        const initialList = getInitialPlayers();
-        initialList.forEach(p => {
-          batch.set(getPlayerDocRef(p.id), p);
+        const initialMap = {};
+        getInitialPlayers().forEach(p => {
+          initialMap[p.id] = p;
         });
-        batch.set(getSettingsDocRef(), { seeded: true, updatedAt: Date.now() });
         lastLocalWriteTime = Date.now();
-        await batch.commit();
+        await set(getPlayersRef(), initialMap);
+        await set(getSeededRef(), true);
       } catch (e) {
         console.error('Initial seed check error:', e);
       }
     }
 
     /**
-     * Firebase 初期化 ＆ 認証 ＆ リアルタイム購読開始
+     * Firebase Realtime Database 初期化 ＆ リアルタイム購読開始
      */
-    async function initCloudSync() {
+    function initCloudSync() {
       try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          throw new Error('Firebase config is not defined in this environment.');
-        }
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
+        const app = initializeApp(FIRULA_FIREBASE_CONFIG);
+        rtdb = getDatabase(app);
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        currentUser = auth.currentUser;
-        if (!currentUser) {
-          throw new Error('Authentication failed.');
-        }
-
-        isCloudReady = true;
-        updateSyncStatusUI(true, 'みんなと共有中');
-
-        unsubscribePlayers = onSnapshot(
-          getPlayersCollectionRef(),
+        onValue(
+          getPlayersRef(),
           async (snapshot) => {
-            const loadedPlayers = [];
-            snapshot.forEach((docSnap) => {
-              const data = docSnap.data();
-              if (data && data.name) {
-                loadedPlayers.push({
-                  id: docSnap.id,
-                  ...data
-                });
-              }
-            });
+            isCloudReady = true;
+            updateSyncStatusUI(true, 'みんなと共有中');
+
+            const val = snapshot.val();
+            const loadedPlayers = val
+              ? Object.keys(val)
+                  .map(key => ({ id: key, ...val[key] }))
+                  .filter(p => p && p.name)
+              : [];
 
             if (isFirstSnapshot && loadedPlayers.length === 0) {
               isFirstSnapshot = false;
@@ -1239,14 +1228,7 @@
             }
 
             if (!isFirstSnapshot && Date.now() - lastLocalWriteTime > 2000) {
-              const changes = snapshot.docChanges();
-              const updatedChange = changes.find(c => c.type === 'added' || c.type === 'modified');
-              if (updatedChange) {
-                const changedPlayer = updatedChange.doc.data();
-                if (changedPlayer && changedPlayer.name) {
-                  showToast('📡', `${changedPlayer.avatar || '⚽'} ${changedPlayer.name}選手の記録が更新されました！`);
-                }
-              }
+              showToast('📡', '他のスマホから記録が更新されました！');
             }
             isFirstSnapshot = false;
 
@@ -1261,9 +1243,13 @@
             refreshCurrentView();
           },
           (error) => {
-            console.error('Firestore onSnapshot error:', error);
+            console.error('Realtime Database onValue error:', error);
+            isCloudReady = false;
             updateSyncStatusUI(false, '同期エラー');
-            showToast('⚠️', '共有データの読み込みに失敗しました');
+            state.players = loadLocalBackup();
+            syncPlayerSelectors();
+            refreshCurrentView();
+            showToast('⚠️', 'クラウド通信エラー（Firebaseのルール公開を確認してください）');
           }
         );
       } catch (e) {
@@ -1901,10 +1887,10 @@
         player.baseline = nextBaseline;
         saveLocalBackup();
 
-        if (isCloudReady && currentUser && db) {
+        if (isCloudReady && rtdb) {
           try {
             lastLocalWriteTime = Date.now();
-            await updateDoc(getPlayerDocRef(player.id), {
+            await update(getPlayerRef(player.id), {
               best: nextBest,
               baseline: nextBaseline,
               updatedAt: Date.now()
@@ -2329,10 +2315,10 @@
         createdAt: Date.now()
       };
 
-      if (isCloudReady && currentUser && db) {
+      if (isCloudReady && rtdb) {
         try {
           lastLocalWriteTime = Date.now();
-          await setDoc(getPlayerDocRef(newId), newPlayer);
+          await set(getPlayerRef(newId), newPlayer);
         } catch (e) {
           console.error('Failed to register player:', e);
           showToast('⚠️', '登録中に通信エラーが発生しました');
@@ -2360,10 +2346,10 @@
         '🗑️ 選手の削除',
         `${target.avatar} ${target.name}選手（小学${target.grade}年生）のデータを削除しますか？この操作は元に戻せません。`,
         async () => {
-          if (isCloudReady && currentUser && db) {
+          if (isCloudReady && rtdb) {
             try {
               lastLocalWriteTime = Date.now();
-              await deleteDoc(getPlayerDocRef(playerId));
+              await remove(getPlayerRef(playerId));
             } catch (e) {
               console.error('Failed to delete player:', e);
               showToast('⚠️', '削除中にエラーが発生しました');
@@ -2398,15 +2384,15 @@
         '🗑️ 初期サンプル選手を一括削除',
         `最初から入っていたサンプル選手（${sampleCount}名）をすべて削除しますか？（新しく登録した選手のデータは残ります）`,
         async () => {
-          if (isCloudReady && currentUser && db) {
+          if (isCloudReady && rtdb) {
             try {
               lastLocalWriteTime = Date.now();
-              const batch = writeBatch(db);
+              const updates = {};
               targetSamples.forEach(p => {
-                batch.delete(getPlayerDocRef(p.id));
+                updates[p.id] = null;
               });
-              batch.set(getSettingsDocRef(), { seeded: true, updatedAt: Date.now() }, { merge: true });
-              await batch.commit();
+              await update(getPlayersRef(), updates);
+              await set(getSeededRef(), true);
             } catch (e) {
               console.error('Failed to clear sample players:', e);
               showToast('⚠️', '一括削除中にエラーが発生しました');
@@ -2432,17 +2418,15 @@
         '📅 基準記録をリセット（新月スタート）',
         '全員の「今月スタート時の記録」を現在の最高記録に更新し、今月の伸びしろを＋0回から再スタートしますか？',
         async () => {
-          if (isCloudReady && currentUser && db) {
+          if (isCloudReady && rtdb) {
             try {
               lastLocalWriteTime = Date.now();
-              const batch = writeBatch(db);
+              const updates = {};
               state.players.forEach(p => {
-                batch.update(getPlayerDocRef(p.id), {
-                  baseline: { ...p.best },
-                  updatedAt: Date.now()
-                });
+                updates[`${p.id}/baseline`] = { ...p.best };
+                updates[`${p.id}/updatedAt`] = Date.now();
               });
-              await batch.commit();
+              await update(getPlayersRef(), updates);
             } catch (e) {
               console.error('Failed to reset baseline:', e);
               showToast('⚠️', 'リセット中にエラーが発生しました');
@@ -2466,15 +2450,15 @@
         '初期のサンプル選手12名のデータを復元しますか？',
         async () => {
           const initialList = getInitialPlayers();
-          if (isCloudReady && currentUser && db) {
+          if (isCloudReady && rtdb) {
             try {
               lastLocalWriteTime = Date.now();
-              const batch = writeBatch(db);
+              const updates = {};
               initialList.forEach(p => {
-                batch.set(getPlayerDocRef(p.id), p);
+                updates[p.id] = p;
               });
-              batch.set(getSettingsDocRef(), { seeded: true, updatedAt: Date.now() }, { merge: true });
-              await batch.commit();
+              await update(getPlayersRef(), updates);
+              await set(getSeededRef(), true);
             } catch (e) {
               console.error('Failed to restore demo data:', e);
               showToast('⚠️', '復元中にエラーが発生しました');
