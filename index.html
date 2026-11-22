@@ -11,17 +11,15 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    if (window.tailwind) {
-      tailwind.config = {
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['"M PLUS Rounded 1c"', 'sans-serif'],
-            },
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"M PLUS Rounded 1c"', 'sans-serif'],
           },
         },
-      };
-    }
+      },
+    };
   </script>
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -41,11 +39,11 @@
       animation: tabFadeSlide 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    /* カードが下からポンッと順番に飛び出すアニメーション */
+    /* カードが下からポンッと順番に飛び出すアニメーション（透明残りを防止） */
     @keyframes cardPopIn {
       0% {
         opacity: 0;
-        transform: translateY(16px) scale(0.96);
+        transform: translateY(14px) scale(0.97);
       }
       70% {
         opacity: 1;
@@ -57,8 +55,7 @@
       }
     }
     .animate-card-pop {
-      opacity: 0;
-      animation: cardPopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: cardPopIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     /* エンブレムの輝き＆やさしい浮遊アニメーション */
@@ -94,7 +91,7 @@
     /* 数字が増えたときのポンッと弾む反応 */
     @keyframes numBump {
       0% { transform: scale(1); }
-      45% { transform: scale(1.28); color: #16a34a; }
+      45% { transform: scale(1.25); color: #16a34a; }
       100% { transform: scale(1); }
     }
     .animate-num-bump {
@@ -248,13 +245,13 @@
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="inline-flex items-center gap-1 text-[9px] sm:text-xs font-extrabold tracking-wider bg-black text-amber-300 border border-amber-400/80 px-2 py-0.5 rounded-full leading-tight">
+            <span class="inline-flex items-center gap-1 text-[9px] sm:text-xs font-extrabold tracking-wider bg-black text-amber-300 border border-amber-400/80 px-2 py-0.5 rounded-full leading-none">
               <span>★</span>
               <span>FIRULA FUTEBOL</span>
             </span>
-            <span id="sync-status-badge" class="inline-flex items-center gap-1 text-[9px] sm:text-[11px] font-extrabold bg-emerald-950/60 text-emerald-200 border border-emerald-300/40 px-2 py-0.5 rounded-full leading-tight">
-              <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse"></span>
-              <span id="sync-status-text">共有じゅんび中...</span>
+            <span id="sync-status-badge" class="inline-flex items-center gap-1 text-[9px] sm:text-[11px] font-extrabold bg-white/20 text-white px-2 py-0.5 rounded-full leading-none">
+              <span>🟡</span>
+              <span>接続中...</span>
             </span>
           </div>
           <h1 class="text-[13px] sm:text-2xl font-extrabold leading-tight tracking-tight drop-shadow-sm truncate mt-0.5">
@@ -267,7 +264,7 @@
       <button
         type="button"
         onclick="openPlayerSwitcherModal()"
-        class="bg-white/15 hover:bg-white/25 active:scale-95 transition-all border border-white/35 rounded-2xl px-2.5 sm:px-3.5 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2.5 text-left shrink-0 shadow-sm"
+        class="bg-white/15 hover:bg-white/25 active:scale-95 transition-all border border-white/35 rounded-2xl px-2.5 sm:px-3.5 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2.5 text-left shrink-0 shadow-xs"
         title="選手をえらぶ"
       >
         <span id="header-player-avatar" class="text-xl sm:text-2xl leading-none">🦁</span>
@@ -637,19 +634,8 @@
           <span>コーチ・<ruby>管理<rt>かんり</rt></ruby>メニュー</span>
         </h3>
         <p class="text-xs sm:text-sm text-slate-600 font-bold leading-relaxed">
-          <ruby>全員<rt>ぜんいん</rt></ruby>のスマホとリアルタイムで<ruby>データ共有<rt>きょうゆう</rt></ruby>されています。<ruby>毎月<rt>まいつき</rt></ruby>1<ruby>日<rt>にち</rt></ruby>に「<ruby>新月<rt>しんげつ</rt></ruby>スタート」をおすと、<ruby>全員<rt>ぜんいん</rt></ruby>の「<ruby>今月<rt>こんげつ</rt></ruby>の<ruby>伸<rt>の</rt></ruby>びしろ」が＋0<ruby>回<rt>かい</rt></ruby>から再スタートします。
+          <ruby>毎月<rt>まいつき</rt></ruby>1<ruby>日<rt>にち</rt></ruby>に「<ruby>新月<rt>しんげつ</rt></ruby>スタート」をおすと、<ruby>全員<rt>ぜんいん</rt></ruby>の「<ruby>今月<rt>こんげつ</rt></ruby>の<ruby>伸<rt>の</rt></ruby>びしろ」が＋0<ruby>回<rt>かい</rt></ruby>から再スタートします。
         </p>
-
-        <!-- リアルタイム共有ステータス・端末ID表示 -->
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs space-y-1">
-          <div class="flex items-center justify-between font-extrabold text-slate-700">
-            <span>📡 クラウド同期ステータス</span>
-            <span id="manage-sync-state" class="text-green-700">接続確認中...</span>
-          </div>
-          <div class="text-[11px] font-bold text-slate-500 break-all">
-            接続ID: <span id="manage-user-id" class="font-mono text-slate-700">---</span>
-          </div>
-        </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <button
@@ -742,7 +728,7 @@
   <!-- =========================================================
        モーダル⓪：スマホ片手操作向け 選手クイック切り替えシート
   ========================================================= -->
-  <div id="player-switcher-modal" onclick="if(event.target === this) closePlayerSwitcherModal()" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="player-switcher-modal" onclick="if(event.target === this) closePlayerSwitcherModal()" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[82vh] flex flex-col shadow-2xl border-t-2 sm:border-2 border-green-500 animate-sheet-up pb-safe">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between">
         <div class="flex items-center gap-2">
@@ -905,24 +891,23 @@
   </div>
 
   <!-- =========================================================
-       アプリケーションロジック（Firebase Realtime Database リアルタイム共有対応）
+       アプリケーションロジック（Firebase Realtime Database 同期対応）
   ========================================================= -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
     import {
       getDatabase,
       ref,
-      get,
       set,
       update,
       remove,
       onValue
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
     /**
-     * フィルーラ専用 Firebase 接続設定
+     * Firebase 接続設定（firula-lifuting）
      */
-    const FIRULA_FIREBASE_CONFIG = {
+    const firebaseConfig = {
       apiKey: "AIzaSyBDnFBc0PmiTI5ieTXkoKPCyZxPEdLlkD4",
       authDomain: "firula-lifuting.firebaseapp.com",
       databaseURL: "https://firula-lifuting-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -950,16 +935,8 @@
     ];
 
     const AVATAR_OPTIONS = ['🦁', '🐯', '⚡', '🔥', '🦅', '🐬', '🌟', '⚽'];
-    const STORAGE_KEY = 'filula_lifting_challenge_v1';
-    const DB_ROOT = 'firula_lifting';
-
-    /**
-     * Firebase Realtime Database 状態変数
-     */
-    let rtdb = null;
-    let isCloudReady = false;
-    let isFirstSnapshot = true;
-    let lastLocalWriteTime = 0;
+    const STORAGE_KEY = 'filula_lifting_challenge_v2';
+    const DB_ROOT_PATH = 'firula_lifting_v1';
 
     /**
      * 初回起動時の架空スクール生データ（1年生〜6年生まで12名分）
@@ -1070,47 +1047,66 @@
      */
     let state = {
       players: [],
-      selectedPlayerId: getSelectedIdFromHash() || 'p1',
+      selectedPlayerId: 'p1',
       activeTab: 'ranking',
       rankingMode: 'growth', // 'growth' | 'total' | 'part'
       rankingPartId: 'instep',
       rankingGrade: 'all',   // 'all' | 1 | 2 | 3 | 4 | 5 | 6
       newPlayerGrade: 1,
-      newPlayerAvatar: '⚽'
+      newPlayerAvatar: '⚽',
+      draftInputs: {}        // 保存前の入力中データを保持 { [playerId]: { [partId]: string|number } }
     };
 
+    let rtdb = null;
+    let isCloudReady = false;
+    let isFirstSnapshot = true;
+    let lastLocalWriteTime = 0;
     let radarChartInstance = null;
     let confirmCallback = null;
     let toastTimer = null;
 
     /**
-     * 端末ごとの選択中選手IDをURLハッシュで保持（他端末と干渉しない）
+     * 同期ステータスバッジの更新
      */
-    function getSelectedIdFromHash() {
-      try {
-        const hash = window.location.hash || '';
-        const match = hash.match(/player=([^&]+)/);
-        return match ? decodeURIComponent(match[1]) : null;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function saveSelectedIdToHash(playerId) {
-      try {
-        if (playerId) {
-          window.history.replaceState(null, '', `#player=${encodeURIComponent(playerId)}`);
-        } else {
-          window.history.replaceState(null, '', window.location.pathname + window.location.search);
-        }
-      } catch (e) {
-        // ignore history error in sandboxed iframes
+    function setSyncStatus(mode) {
+      const badge = document.getElementById('sync-status-badge');
+      if (!badge) return;
+      if (mode === 'connected') {
+        badge.innerHTML = '<span>🟢</span><span>みんなと共有中</span>';
+        badge.className = 'inline-flex items-center gap-1 text-[9px] sm:text-[11px] font-extrabold bg-emerald-950/50 text-emerald-200 border border-emerald-300/40 px-2 py-0.5 rounded-full leading-none';
+      } else if (mode === 'connecting') {
+        badge.innerHTML = '<span>🟡</span><span>接続中...</span>';
+        badge.className = 'inline-flex items-center gap-1 text-[9px] sm:text-[11px] font-extrabold bg-white/20 text-white px-2 py-0.5 rounded-full leading-none';
+      } else {
+        badge.innerHTML = '<span>⚪</span><span>この端末に保存</span>';
+        badge.className = 'inline-flex items-center gap-1 text-[9px] sm:text-[11px] font-extrabold bg-slate-900/40 text-slate-200 px-2 py-0.5 rounded-full leading-none';
       }
     }
 
     /**
-     * ローカルストレージ保存（オフライン時のバックアップ用）
+     * ローカルストレージへのバックアップ読み書き（端末ごとの選択選手も保持）
      */
+    function loadLocalBackup() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.selectedPlayerId) {
+            state.selectedPlayerId = parsed.selectedPlayerId;
+          }
+          if (Array.isArray(parsed.players)) {
+            state.players = parsed.players;
+            return true;
+          }
+        }
+      } catch (e) {
+        console.warn('Local backup read warning:', e);
+      }
+      state.players = getInitialPlayers();
+      state.selectedPlayerId = state.players[0]?.id || 'p1';
+      return false;
+    }
+
     function saveLocalBackup() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -1118,114 +1114,58 @@
           selectedPlayerId: state.selectedPlayerId
         }));
       } catch (e) {
-        // ignore storage error
+        console.warn('Local backup write warning:', e);
       }
-    }
-
-    function loadLocalBackup() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.players) && parsed.players.length > 0) {
-            return parsed.players;
-          }
-        }
-      } catch (e) {
-        // ignore storage error
-      }
-      return getInitialPlayers();
-    }
-
-    /**
-     * 同期ステータスUI更新
-     */
-    function updateSyncStatusUI(connected, labelText) {
-      const dot = document.getElementById('sync-status-dot');
-      const text = document.getElementById('sync-status-text');
-      const manageState = document.getElementById('manage-sync-state');
-      const manageUserId = document.getElementById('manage-user-id');
-
-      if (dot) {
-        dot.className = connected
-          ? 'w-1.5 h-1.5 rounded-full bg-emerald-400'
-          : 'w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse';
-      }
-      if (text) text.textContent = labelText;
-      if (manageState) {
-        manageState.textContent = labelText;
-        manageState.className = connected ? 'text-green-700' : 'text-amber-600';
-      }
-      if (manageUserId) {
-        manageUserId.textContent = connected
-          ? 'firula-lifuting (クラウドリアルタイム同期中)'
-          : 'ローカル保存モード（オフライン）';
-      }
-    }
-
-    /**
-     * Realtime Database パスヘルパー
-     */
-    function getPlayersRef() {
-      return ref(rtdb, `${DB_ROOT}/players`);
     }
 
     function getPlayerRef(playerId) {
-      return ref(rtdb, `${DB_ROOT}/players/${playerId}`);
-    }
-
-    function getSeededRef() {
-      return ref(rtdb, `${DB_ROOT}/settings/seeded`);
+      return ref(rtdb, `${DB_ROOT_PATH}/players/${playerId}`);
     }
 
     /**
-     * 初回起動時のサンプルデータ自動投入（全員で1回だけ実行）
-     */
-    async function ensureInitialSeedData() {
-      if (!rtdb) return;
-      try {
-        const seededSnap = await get(getSeededRef());
-        if (seededSnap.exists() && seededSnap.val() === true) {
-          return;
-        }
-        const initialMap = {};
-        getInitialPlayers().forEach(p => {
-          initialMap[p.id] = p;
-        });
-        lastLocalWriteTime = Date.now();
-        await set(getPlayersRef(), initialMap);
-        await set(getSeededRef(), true);
-      } catch (e) {
-        console.error('Initial seed check error:', e);
-      }
-    }
-
-    /**
-     * Firebase Realtime Database 初期化 ＆ リアルタイム購読開始
+     * Firebase Realtime Database 初期化 ＆ リアルタイム同期
      */
     function initCloudSync() {
+      loadLocalBackup();
+      setSyncStatus('connecting');
+
       try {
-        const app = initializeApp(FIRULA_FIREBASE_CONFIG);
+        const app = initializeApp(firebaseConfig);
         rtdb = getDatabase(app);
+        const rootRef = ref(rtdb, DB_ROOT_PATH);
 
         onValue(
-          getPlayersRef(),
+          rootRef,
           async (snapshot) => {
-            isCloudReady = true;
-            updateSyncStatusUI(true, 'みんなと共有中');
+            const data = snapshot.val();
 
-            const val = snapshot.val();
-            const loadedPlayers = val
-              ? Object.keys(val)
-                  .map(key => ({ id: key, ...val[key] }))
-                  .filter(p => p && p.name)
-              : [];
-
-            if (isFirstSnapshot && loadedPlayers.length === 0) {
-              isFirstSnapshot = false;
-              await ensureInitialSeedData();
+            // 初回アクセスでまだクラウドが未初期化の場合、サンプル12名を登録
+            if (!data || !data.initialized) {
+              const initialList = getInitialPlayers();
+              const playersMap = {};
+              initialList.forEach(p => {
+                playersMap[p.id] = p;
+              });
+              lastLocalWriteTime = Date.now();
+              await set(rootRef, {
+                initialized: true,
+                players: playersMap
+              });
               return;
             }
+
+            isCloudReady = true;
+            setSyncStatus('connected');
+
+            const playersObj = data.players || {};
+            const loadedPlayers = Object.values(playersObj).map(p => ({
+              id: p.id,
+              name: p.name || 'ななし',
+              grade: Number(p.grade) || 1,
+              avatar: p.avatar || '⚽',
+              best: p.best || {},
+              baseline: p.baseline || {}
+            }));
 
             if (!isFirstSnapshot && Date.now() - lastLocalWriteTime > 2000) {
               showToast('📡', '他のスマホから記録が更新されました！');
@@ -1235,7 +1175,6 @@
             state.players = loadedPlayers;
             if (!state.players.some(p => p.id === state.selectedPlayerId)) {
               state.selectedPlayerId = state.players[0]?.id || null;
-              saveSelectedIdToHash(state.selectedPlayerId);
             }
 
             saveLocalBackup();
@@ -1243,33 +1182,35 @@
             refreshCurrentView();
           },
           (error) => {
-            console.error('Realtime Database onValue error:', error);
+            console.warn('Firebase sync fallback to localStorage:', error);
             isCloudReady = false;
-            updateSyncStatusUI(false, '同期エラー');
-            state.players = loadLocalBackup();
-            syncPlayerSelectors();
-            refreshCurrentView();
-            showToast('⚠️', 'クラウド通信エラー（Firebaseのルール公開を確認してください）');
+            setSyncStatus('offline');
           }
         );
       } catch (e) {
-        console.warn('Running in localStorage fallback mode:', e);
+        console.warn('Firebase init fallback to localStorage:', e);
         isCloudReady = false;
-        updateSyncStatusUI(false, '端末保存モード');
-        state.players = loadLocalBackup();
-        if (!state.players.some(p => p.id === state.selectedPlayerId)) {
-          state.selectedPlayerId = state.players[0]?.id || null;
-        }
-        syncPlayerSelectors();
-        refreshCurrentView();
+        setSyncStatus('offline');
       }
     }
 
+    /**
+     * 現在の表示タブを再描画
+     */
     function refreshCurrentView() {
-      if (state.activeTab === 'ranking') renderRankingView();
-      if (state.activeTab === 'input') renderInputView();
-      if (state.activeTab === 'mydata') renderMyDataView();
-      if (state.activeTab === 'register') renderRegisterView();
+      if (state.activeTab === 'ranking') {
+        renderRankingView();
+      } else if (state.activeTab === 'input') {
+        // 記録入力画面で数字を打ち込んでいる最中（フォーカス中）は入力欄を壊さない
+        const activeTag = document.activeElement?.tagName;
+        if (activeTag !== 'INPUT') {
+          renderInputView();
+        }
+      } else if (state.activeTab === 'mydata') {
+        renderMyDataView();
+      } else if (state.activeTab === 'register') {
+        renderRegisterView();
+      }
     }
 
     /**
@@ -1287,9 +1228,9 @@
 
     function getPartGrowth(player, partId) {
       if (!player) return 0;
-      const bestVal = Number(player.best?.[partId]) || 0;
-      const baseVal = Number(player.baseline?.[partId]) || 0;
-      return Math.max(0, bestVal - baseVal);
+      const best = Number(player.best?.[partId]) || 0;
+      const base = Number(player.baseline?.[partId]) || 0;
+      return Math.max(0, best - base);
     }
 
     function getTotalGrowth(player) {
@@ -1298,52 +1239,82 @@
     }
 
     /**
-     * ナビゲーション・タブ切り替え
+     * 数値カウントアップアニメーション
+     */
+    function animateCountUp(elementId, targetValue, duration = 420) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const end = Number(targetValue) || 0;
+      if (end === 0) {
+        el.textContent = '0';
+        return;
+      }
+      const startTime = performance.now();
+      function step(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(end * eased);
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          el.textContent = end;
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    /**
+     * タブ切り替え処理
      */
     function switchTab(tabName) {
       state.activeTab = tabName;
 
-      const views = ['ranking', 'input', 'mydata', 'register'];
-      views.forEach(v => {
-        const el = document.getElementById(`view-${v}`);
-        if (!el) return;
-        if (v === tabName) {
-          el.classList.remove('hidden');
-          el.classList.remove('animate-tab-in');
-          void el.offsetWidth;
-          el.classList.add('animate-tab-in');
+      // セクション表示切り替え
+      ['ranking', 'input', 'mydata', 'register'].forEach(t => {
+        const sec = document.getElementById(`view-${t}`);
+        if (!sec) return;
+        if (t === tabName) {
+          sec.classList.remove('hidden');
+          sec.classList.remove('animate-tab-in');
+          void sec.offsetWidth;
+          sec.classList.add('animate-tab-in');
         } else {
-          el.classList.add('hidden');
+          sec.classList.add('hidden');
         }
       });
 
-      // PCナビゲーションの見た目更新
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const isTarget = btn.dataset.tab === tabName;
-        btn.className = isTarget
-          ? 'nav-btn flex-1 py-2.5 px-4 rounded-xl font-extrabold text-base flex items-center justify-center gap-2 transition-all bg-white text-green-700 shadow'
-          : 'nav-btn flex-1 py-2.5 px-4 rounded-xl font-extrabold text-base flex items-center justify-center gap-2 transition-all text-white/90 hover:bg-white/15';
-      });
-
-      // スマホ下部ナビゲーションの見た目更新
-      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
-        const isTarget = btn.dataset.tab === tabName;
-        btn.className = isTarget
-          ? 'mobile-nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 font-extrabold text-[11px] transition-all bg-green-100 text-green-700'
-          : 'mobile-nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 font-extrabold text-[11px] transition-all text-slate-500 hover:text-slate-700';
-      });
-
-      // スマホ用フローティング保存バーの表示制御
+      // スマホ用フローティング保存ボタンの表示制御
       const floatingSave = document.getElementById('mobile-floating-save');
       if (floatingSave) {
-        if (tabName === 'input' && state.players.length > 0) {
+        if (tabName === 'input') {
           floatingSave.classList.remove('hidden');
         } else {
           floatingSave.classList.add('hidden');
         }
       }
 
-      refreshCurrentView();
+      // PCナビボタン見た目更新
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'nav-btn flex-1 py-2.5 px-4 rounded-xl font-extrabold text-base flex items-center justify-center gap-2 transition-all bg-white text-green-800 shadow'
+          : 'nav-btn flex-1 py-2.5 px-4 rounded-xl font-extrabold text-base flex items-center justify-center gap-2 transition-all text-white/90 hover:bg-white/15';
+      });
+
+      // スマホ下部ナビボタン見た目更新
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'mobile-nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 font-extrabold text-[11px] transition-all bg-green-100 text-green-800'
+          : 'mobile-nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 font-extrabold text-[11px] transition-all text-slate-500 hover:text-slate-800';
+      });
+
+      // 各タブの描画を実行
+      if (tabName === 'ranking') renderRankingView();
+      if (tabName === 'input') renderInputView();
+      if (tabName === 'mydata') renderMyDataView();
+      if (tabName === 'register') renderRegisterView();
+
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1396,14 +1367,13 @@
     function handlePlayerChange(playerId) {
       if (!playerId) return;
       state.selectedPlayerId = playerId;
-      saveSelectedIdToHash(playerId);
       saveLocalBackup();
       syncPlayerSelectors();
       refreshCurrentView();
     }
 
     /**
-     * スマホ片手操作向け 選手クイック切り替えモーダル
+     * スマホ用選手クイック切り替えシート
      */
     function openPlayerSwitcherModal() {
       const modal = document.getElementById('player-switcher-modal');
@@ -1428,27 +1398,29 @@
           return `
             <button
               type="button"
-              onclick="selectPlayerFromSwitcher('${p.id}')"
-              class="w-full p-3 rounded-2xl border-2 text-left flex items-center justify-between gap-2 transition-all active:scale-[0.98] ${
+              onclick="selectPlayerFromSheet('${p.id}')"
+              class="w-full text-left p-3 rounded-2xl border-2 transition-all flex items-center justify-between gap-2 active:scale-[0.98] ${
                 isSelected
-                  ? 'border-green-600 bg-green-50 shadow-sm'
+                  ? 'border-green-600 bg-green-50 shadow-xs'
                   : 'border-slate-200 bg-white hover:bg-slate-50'
               }"
             >
-              <div class="flex items-center gap-3 min-w-0">
+              <div class="flex items-center gap-2.5 min-w-0">
                 <span class="text-2xl shrink-0">${p.avatar}</span>
                 <div class="min-w-0">
                   <div class="font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-1.5 truncate">
                     <span>${p.name}</span>
-                    <span class="text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">小学${p.grade}年</span>
+                    <span class="text-[11px] font-extrabold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">
+                      小学${p.grade}年
+                    </span>
                   </div>
                   <div class="text-[11px] font-bold text-slate-500 mt-0.5">
                     合計 ${total}回 ／ 今月 +${growth}回
                   </div>
                 </div>
               </div>
-              <span class="text-sm font-extrabold ${isSelected ? 'text-green-600' : 'text-slate-300'}">
-                ${isSelected ? '✔ 選択中' : 'えらぶ'}
+              <span class="text-base font-extrabold ${isSelected ? 'text-green-600' : 'text-slate-300'}">
+                ${isSelected ? '✔' : '▶'}
               </span>
             </button>
           `;
@@ -1459,10 +1431,11 @@
     }
 
     function closePlayerSwitcherModal() {
-      document.getElementById('player-switcher-modal')?.classList.add('hidden');
+      const modal = document.getElementById('player-switcher-modal');
+      if (modal) modal.classList.add('hidden');
     }
 
-    function selectPlayerFromSwitcher(playerId) {
+    function selectPlayerFromSheet(playerId) {
       closePlayerSwitcherModal();
       handlePlayerChange(playerId);
       const p = getSelectedPlayer();
@@ -1473,7 +1446,7 @@
 
     /**
      * =========================================================
-     * 画面①：ランキング描画ロジック
+     * 画面①：ランキング描画・フィルター処理
      * =========================================================
      */
     function setRankingMode(mode) {
@@ -1492,56 +1465,51 @@
     }
 
     function renderRankingView() {
+      // モードボタンのアクティブ状態更新
       const growthBtn = document.getElementById('rank-mode-growth');
       const totalBtn = document.getElementById('rank-mode-total');
       const partBtn = document.getElementById('rank-mode-part');
       const growthCheck = document.getElementById('rank-check-growth');
       const partContainer = document.getElementById('part-filter-container');
 
-      // モードボタンの見た目更新
-      if (growthBtn) {
-        growthBtn.className = state.rankingMode === 'growth'
-          ? 'w-full text-left p-3 sm:p-4 rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-amber-50 to-orange-50 transition-all flex items-center justify-between gap-2.5 shadow-sm active:scale-[0.99]'
-          : 'w-full text-left p-3 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 transition-all flex items-center justify-between gap-2.5 active:scale-[0.99]';
-      }
-      if (growthCheck) {
-        growthCheck.className = state.rankingMode === 'growth'
-          ? 'text-lg sm:text-xl font-extrabold text-amber-500 shrink-0'
-          : 'text-lg sm:text-xl font-extrabold text-slate-300 shrink-0';
-      }
+      if (growthBtn && totalBtn && partBtn) {
+        if (state.rankingMode === 'growth') {
+          growthBtn.className = 'w-full text-left p-3 sm:p-4 rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-amber-50 to-orange-50 transition-all flex items-center justify-between gap-2.5 shadow-sm active:scale-[0.99]';
+          if (growthCheck) growthCheck.textContent = '●';
+        } else {
+          growthBtn.className = 'w-full text-left p-3 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 transition-all flex items-center justify-between gap-2.5 active:scale-[0.99]';
+          if (growthCheck) growthCheck.textContent = '○';
+        }
 
-      if (totalBtn) {
         totalBtn.className = state.rankingMode === 'total'
-          ? 'p-3 sm:p-3.5 rounded-2xl border-2 border-green-600 bg-green-50 text-green-800 transition-all flex items-center justify-center gap-1.5 font-extrabold text-xs sm:text-base shadow-sm active:scale-95'
-          : 'p-3 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-all flex items-center justify-center gap-1.5 font-extrabold text-xs sm:text-base active:scale-95';
-      }
+          ? 'p-3 sm:p-3.5 rounded-2xl border-2 border-green-600 bg-green-50 text-green-900 transition-all flex items-center justify-center gap-1.5 font-extrabold text-xs sm:text-base active:scale-95 shadow-xs'
+          : 'p-3 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all flex items-center justify-center gap-1.5 font-extrabold text-xs sm:text-base active:scale-95';
 
-      if (partBtn) {
         partBtn.className = state.rankingMode === 'part'
-          ? 'p-3 sm:p-3.5 rounded-2xl border-2 border-green-600 bg-green-50 text-green-800 transition-all flex items-center justify-center gap-1.5 font-extrabold text-xs sm:text-base shadow-sm active:scale-95'
-          : 'p-3 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-all flex items-center justify-center gap-1.5 font-extrabold text-xs sm:text-base active:scale-95';
+          ? 'p-3 sm:p-3.5 rounded-2xl border-2 border-green-600 bg-green-50 text-green-900 transition-all flex items-center justify-center gap-1.5 font-extrabold text-xs sm:text-base active:scale-95 shadow-xs'
+          : 'p-3 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all flex items-center justify-center gap-1.5 font-extrabold text-xs sm:text-base active:scale-95';
       }
 
-      // 部位別フィルターパネル
+      // 部位別選択パネルの表示制御
       if (partContainer) {
         if (state.rankingMode === 'part') {
           partContainer.classList.remove('hidden');
-          const partBtnsEl = document.getElementById('part-filter-buttons');
-          if (partBtnsEl) {
-            partBtnsEl.innerHTML = BODY_PARTS.map(part => {
-              const isSelected = state.rankingPartId === part.id;
+          const partGrid = document.getElementById('part-filter-buttons');
+          if (partGrid) {
+            partGrid.innerHTML = BODY_PARTS.map(p => {
+              const active = state.rankingPartId === p.id;
               return `
                 <button
                   type="button"
-                  onclick="setRankingPart('${part.id}')"
-                  class="py-2 px-2.5 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1 transition-all active:scale-95 ${
-                    isSelected
-                      ? 'bg-green-600 text-white border-green-600 shadow-sm'
-                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  onclick="setRankingPart('${p.id}')"
+                  class="py-2 px-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1 transition-all active:scale-95 ${
+                    active
+                      ? 'border-green-600 bg-green-600 text-white shadow-xs'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                   }"
                 >
-                  <span>${part.icon}</span>
-                  <span class="truncate">${part.name}</span>
+                  <span>${p.icon}</span>
+                  <span class="truncate">${p.name}</span>
                 </button>
               `;
             }).join('');
@@ -1551,29 +1519,29 @@
         }
       }
 
-      // 学年別フィルターボタン
-      const gradeBtnsEl = document.getElementById('grade-filter-buttons');
-      if (gradeBtnsEl) {
+      // 学年別フィルターボタン描画
+      const gradeRow = document.getElementById('grade-filter-buttons');
+      if (gradeRow) {
         const grades = [
-          { value: 'all', label: '全学年' },
-          { value: 1, label: '1年' },
-          { value: 2, label: '2年' },
-          { value: 3, label: '3年' },
-          { value: 4, label: '4年' },
-          { value: 5, label: '5年' },
-          { value: 6, label: '6年' }
+          { val: 'all', label: '全学年' },
+          { val: 1, label: '1年' },
+          { val: 2, label: '2年' },
+          { val: 3, label: '3年' },
+          { val: 4, label: '4年' },
+          { val: 5, label: '5年' },
+          { val: 6, label: '6年' }
         ];
-        gradeBtnsEl.innerHTML = grades.map(g => {
-          const active = state.rankingGrade === g.value;
-          const arg = g.value === 'all' ? "'all'" : g.value;
+        gradeRow.innerHTML = grades.map(g => {
+          const active = state.rankingGrade === g.val;
+          const arg = typeof g.val === 'string' ? `'${g.val}'` : g.val;
           return `
             <button
               type="button"
               onclick="setRankingGrade(${arg})"
-              class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-extrabold shrink-0 transition-all active:scale-95 ${
+              class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold shrink-0 border transition-all active:scale-95 ${
                 active
-                  ? 'bg-green-600 text-white shadow-sm'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-green-600 text-white border-green-600 shadow-xs'
+                  : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
               }"
             >
               ${g.label}
@@ -1582,35 +1550,35 @@
         }).join('');
       }
 
-      // 学年絞り込み
-      const filtered = state.players.filter(p =>
+      // 学年で絞り込み
+      const filteredPlayers = state.players.filter(p =>
         state.rankingGrade === 'all' ? true : Number(p.grade) === Number(state.rankingGrade)
       );
 
-      // スコア算出 ＆ 降順ソート
-      const ranked = filtered
+      // スコア算出 ＆ 並び替え
+      const ranked = filteredPlayers
         .map(p => {
           let score = 0;
           let subText = '';
           if (state.rankingMode === 'growth') {
             score = getTotalGrowth(p);
-            subText = `10部位合計: ${getTotalBest(p)}回`;
+            subText = `10部位合計 ${getTotalBest(p)}回`;
           } else if (state.rankingMode === 'total') {
             score = getTotalBest(p);
-            subText = `今月の伸び: +${getTotalGrowth(p)}回`;
+            subText = `今月 +${getTotalGrowth(p)}回`;
           } else {
-            const partObj = BODY_PARTS.find(bp => bp.id === state.rankingPartId) || BODY_PARTS[0];
-            score = Number(p.best?.[partObj.id]) || 0;
-            subText = `今月の伸び: +${getPartGrowth(p, partObj.id)}回`;
+            score = Number(p.best?.[state.rankingPartId]) || 0;
+            const partGrowth = getPartGrowth(p, state.rankingPartId);
+            subText = `今月 +${partGrowth}回`;
           }
           return { player: p, score, subText };
         })
         .sort((a, b) => b.score - a.score || getTotalBest(b.player) - getTotalBest(a.player));
 
-      // タイトルと人数バッジ更新
+      // 見出し・人数バッジ更新
+      const gradeLabel = state.rankingGrade === 'all' ? '全学年' : `小学${state.rankingGrade}年生`;
       const titleEl = document.getElementById('ranking-list-title');
       const countEl = document.getElementById('ranking-count-badge');
-      const gradeLabel = state.rankingGrade === 'all' ? '全学年' : `小学${state.rankingGrade}年生`;
 
       if (titleEl) {
         if (state.rankingMode === 'growth') {
@@ -1618,15 +1586,15 @@
         } else if (state.rankingMode === 'total') {
           titleEl.textContent = `👑 総合ランキング（${gradeLabel}）`;
         } else {
-          const partObj = BODY_PARTS.find(bp => bp.id === state.rankingPartId) || BODY_PARTS[0];
-          titleEl.textContent = `🎯 ${partObj.name}ランキング（${gradeLabel}）`;
+          const partObj = BODY_PARTS.find(bp => bp.id === state.rankingPartId);
+          titleEl.textContent = `🎯 ${partObj?.name || ''}ランキング（${gradeLabel}）`;
         }
       }
       if (countEl) {
         countEl.textContent = `${ranked.length}名`;
       }
 
-      // ランキングカード一覧を描画
+      // ランキングリスト描画
       const listEl = document.getElementById('ranking-list');
       if (!listEl) return;
 
@@ -1635,72 +1603,80 @@
           <div class="bg-white rounded-3xl p-8 text-center border border-slate-200 space-y-2">
             <div class="text-4xl">⚽</div>
             <div class="font-extrabold text-slate-700 text-sm sm:text-base">この学年の選手はまだ登録されていません</div>
-            <p class="text-xs font-bold text-slate-500">「選手登録」からメンバーを追加してみよう！</p>
+            <p class="text-xs font-bold text-slate-400">「選手登録」からメンバーを追加してみよう！</p>
           </div>
         `;
         return;
       }
 
+      // 同率順位対応
+      let currentRank = 1;
       listEl.innerHTML = ranked.map((item, idx) => {
-        const rank = idx + 1;
+        if (idx > 0 && item.score < ranked[idx - 1].score) {
+          currentRank = idx + 1;
+        }
+        const rank = currentRank;
         const p = item.player;
-        const isCurrentPlayer = p.id === state.selectedPlayerId;
+        const isMe = p.id === state.selectedPlayerId;
 
-        let badgeHtml = `<span class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-slate-100 text-slate-700 font-extrabold text-sm sm:text-base flex items-center justify-center shrink-0">${rank}</span>`;
-        let cardBorder = isCurrentPlayer
-          ? 'border-2 border-green-500 bg-green-50/40'
-          : 'border border-slate-200/90 bg-white';
+        let rankBadgeHtml = '';
+        let cardBorderClass = isMe
+          ? 'border-green-500 bg-green-50/40 ring-2 ring-green-500/20'
+          : 'border-slate-200/90 bg-white';
 
         if (rank === 1) {
-          badgeHtml = `<span class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-amber-300 via-yellow-400 to-amber-500 text-slate-900 font-extrabold text-lg sm:text-xl flex items-center justify-center shadow shrink-0">🥇</span>`;
-          cardBorder = 'border-2 border-amber-400 bg-gradient-to-r from-amber-50/80 via-white to-amber-50/50';
+          rankBadgeHtml = '<div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-300 via-yellow-400 to-amber-500 text-slate-900 font-extrabold text-base sm:text-lg flex items-center justify-center shadow shrink-0">🥇</div>';
+          cardBorderClass = isMe
+            ? 'border-amber-400 bg-gradient-to-r from-amber-50/80 to-green-50/60 ring-2 ring-amber-400/40'
+            : 'border-amber-300 bg-gradient-to-r from-amber-50/60 to-white';
         } else if (rank === 2) {
-          badgeHtml = `<span class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-slate-200 via-slate-300 to-slate-400 text-slate-900 font-extrabold text-lg sm:text-xl flex items-center justify-center shadow shrink-0">🥈</span>`;
-          cardBorder = 'border-2 border-slate-300 bg-gradient-to-r from-slate-50 via-white to-slate-50/60';
+          rankBadgeHtml = '<div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-slate-200 via-slate-300 to-slate-400 text-slate-800 font-extrabold text-base sm:text-lg flex items-center justify-center shadow shrink-0">🥈</div>';
         } else if (rank === 3) {
-          badgeHtml = `<span class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-amber-600 via-orange-400 to-amber-700 text-white font-extrabold text-lg sm:text-xl flex items-center justify-center shadow shrink-0">🥉</span>`;
-          cardBorder = 'border-2 border-orange-300 bg-gradient-to-r from-orange-50/70 via-white to-orange-50/40';
+          rankBadgeHtml = '<div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-orange-300 via-amber-600 to-orange-700 text-white font-extrabold text-base sm:text-lg flex items-center justify-center shadow shrink-0">🥉</div>';
+        } else {
+          rankBadgeHtml = `<div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-slate-100 text-slate-600 font-extrabold text-sm sm:text-base flex items-center justify-center shrink-0">${rank}位</div>`;
         }
 
         const scorePrefix = state.rankingMode === 'growth' ? '+' : '';
-        const scoreColor = state.rankingMode === 'growth' ? 'text-amber-600' : 'text-green-700';
+        const scoreColorClass = state.rankingMode === 'growth' ? 'text-amber-600' : 'text-green-700';
 
         return `
           <button
             type="button"
-            onclick="inspectPlayerChart('${p.id}')"
-            style="animation-delay: ${Math.min(idx * 40, 400)}ms;"
-            class="animate-card-pop w-full text-left rounded-3xl p-3 sm:p-4 shadow-sm hover:shadow-md transition-all active:scale-[0.99] flex items-center justify-between gap-2.5 ${cardBorder}"
+            onclick="inspectPlayerFromRanking('${p.id}')"
+            style="animation-delay: ${Math.min(idx * 35, 350)}ms;"
+            class="animate-card-pop w-full text-left rounded-3xl p-3 sm:p-4 shadow-xs border-2 transition-all hover:shadow-md active:scale-[0.99] flex items-center justify-between gap-2.5 ${cardBorderClass}"
           >
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-              ${badgeHtml}
+              ${rankBadgeHtml}
               <span class="text-2xl sm:text-3xl shrink-0">${p.avatar}</span>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-sm sm:text-lg font-extrabold text-slate-900 truncate">${p.name}</span>
-                  <span class="text-[10px] sm:text-xs font-extrabold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full shrink-0">${p.grade}年</span>
-                  ${isCurrentPlayer ? '<span class="text-[10px] font-extrabold bg-green-600 text-white px-2 py-0.5 rounded-full shrink-0">じぶん</span>' : ''}
+                  <span class="font-extrabold text-slate-900 text-sm sm:text-lg truncate">${p.name}</span>
+                  <span class="text-[10px] sm:text-xs font-extrabold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">
+                    ${p.grade}年
+                  </span>
+                  ${isMe ? '<span class="text-[10px] font-extrabold bg-green-600 text-white px-2 py-0.5 rounded-full">じぶん</span>' : ''}
                 </div>
-                <div class="text-[11px] sm:text-xs font-bold text-slate-500 mt-0.5 truncate">
+                <div class="text-[11px] sm:text-xs font-bold text-slate-500 mt-0.5">
                   ${item.subText}
                 </div>
               </div>
             </div>
 
             <div class="text-right shrink-0">
-              <div class="text-lg sm:text-2xl font-extrabold ${scoreColor} leading-tight">
-                ${scorePrefix}${item.score}<span class="text-xs sm:text-sm ml-0.5 font-bold">回</span>
+              <div class="text-lg sm:text-2xl font-extrabold ${scoreColorClass} leading-none">
+                ${scorePrefix}${item.score}<span class="text-xs sm:text-sm ml-0.5">回</span>
               </div>
-              <div class="text-[10px] font-bold text-slate-400">チャート ▶</div>
+              <div class="text-[10px] font-bold text-slate-400 mt-1">チャートを見る ▶</div>
             </div>
           </button>
         `;
       }).join('');
     }
 
-    function inspectPlayerChart(playerId) {
+    function inspectPlayerFromRanking(playerId) {
       state.selectedPlayerId = playerId;
-      saveSelectedIdToHash(playerId);
       saveLocalBackup();
       syncPlayerSelectors();
       switchTab('mydata');
@@ -1730,15 +1706,25 @@
         return;
       }
 
+      const playerDraft = state.draftInputs[player.id] || {};
+
       grid.innerHTML = BODY_PARTS.map((part, idx) => {
         const bestVal = Number(player.best?.[part.id]) || 0;
         const growthVal = getPartGrowth(player, part.id);
+        const hasDraft = Object.prototype.hasOwnProperty.call(playerDraft, part.id);
+        const displayVal = hasDraft ? playerDraft[part.id] : bestVal;
+        const numericVal = parseInt(displayVal, 10) || 0;
+        const isNewRecord = numericVal > bestVal;
 
         return `
           <div
             id="input-card-${part.id}"
             style="animation-delay: ${idx * 30}ms;"
-            class="animate-card-pop bg-white rounded-3xl p-3.5 sm:p-4 shadow-sm border-2 border-slate-200/90 transition-all space-y-2.5"
+            class="animate-card-pop rounded-3xl p-3.5 sm:p-4 shadow-sm border-2 transition-all space-y-2.5 ${
+              isNewRecord
+                ? 'border-amber-400 bg-amber-50/40 animate-gold-glow'
+                : 'border-slate-200/90 bg-white'
+            }"
           >
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
@@ -1752,7 +1738,7 @@
               </div>
 
               <div class="text-right shrink-0">
-                <span id="new-badge-${part.id}" class="hidden inline-block text-[10px] font-extrabold bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full animate-bounce">
+                <span id="new-badge-${part.id}" class="${isNewRecord ? '' : 'hidden'} inline-block text-[10px] font-extrabold bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full animate-bounce">
                   NEW RECORD!
                 </span>
                 <div class="text-xs font-extrabold text-green-700">
@@ -1781,7 +1767,7 @@
                 min="0"
                 max="9999"
                 id="input-val-${part.id}"
-                value="${bestVal}"
+                value="${displayVal}"
                 oninput="onPartInputChange('${part.id}')"
                 class="flex-1 min-w-0 h-12 text-center text-xl sm:text-2xl font-extrabold bg-slate-50 border-2 border-slate-200 focus:border-green-500 rounded-2xl text-slate-900 focus:outline-none"
               />
@@ -1829,6 +1815,12 @@
       const cardEl = document.getElementById(`input-card-${partId}`);
       const badgeEl = document.getElementById(`new-badge-${partId}`);
       if (!player || !inputEl || !cardEl || !badgeEl) return;
+
+      // 入力途中の値をドラフトとして保持（他端末の同期更新で消えないようにする）
+      if (!state.draftInputs[player.id]) {
+        state.draftInputs[player.id] = {};
+      }
+      state.draftInputs[player.id][partId] = inputEl.value;
 
       const entered = parseInt(inputEl.value, 10) || 0;
       const bestVal = Number(player.best?.[partId]) || 0;
@@ -1903,19 +1895,23 @@
         }
       }
 
+      // 保存完了したので入力中ドラフトをクリア
+      delete state.draftInputs[player.id];
       renderInputView();
 
       if (updatedRecords.length > 0) {
         openCelebrationModal(player, updatedRecords);
-      } else if (anyChanged && correctionMode) {
-        showToast('✅', `${player.name}選手の記録を修正して保存しました！`);
+      } else if (anyChanged) {
+        showToast('✅', `${player.name}選手の記録を修正しました！`);
       } else {
-        showToast('⚽', '記録を確認しました！（自己ベストはそのままキープ中）');
+        showToast('⚽', '記録をチェックしました（最高記録はそのままです）');
       }
     }
 
     /**
-     * 自己ベスト更新お祝いモーダル ＆ 紙吹雪
+     * =========================================================
+     * 自己ベスト更新（NEW RECORD!）モーダル ＆ 紙吹雪
+     * =========================================================
      */
     function openCelebrationModal(player, updatedRecords) {
       const modal = document.getElementById('celebration-modal');
@@ -1923,51 +1919,46 @@
       const listEl = document.getElementById('celebration-records-list');
       if (!modal || !playerText || !listEl) return;
 
-      playerText.textContent = `${player.avatar} ${player.name}選手（${player.grade}年）が新記録を達成！`;
-
+      playerText.textContent = `${player.avatar} ${player.name}選手（小学${player.grade}年生）の新記録！`;
       listEl.innerHTML = updatedRecords.map(rec => `
-        <div class="flex items-center justify-between bg-white rounded-xl px-3 py-2 border border-amber-200 shadow-xs">
+        <div class="flex items-center justify-between bg-white rounded-xl px-3 py-2 border border-amber-200 shadow-2xs">
           <div class="flex items-center gap-2 font-extrabold text-slate-800 text-sm">
             <span>${rec.part.icon}</span>
             <span>${rec.part.name}</span>
           </div>
-          <div class="text-right font-extrabold">
-            <span class="text-xs text-slate-400 line-through mr-1">${rec.oldVal}回</span>
-            <span class="text-base text-amber-600">${rec.newVal}回</span>
-            <span class="ml-1 text-xs bg-amber-400 text-slate-900 px-1.5 py-0.5 rounded-full">+${rec.diff}</span>
+          <div class="font-extrabold text-sm">
+            <span class="text-slate-400 line-through mr-1">${rec.oldVal}回</span>
+            <span class="text-amber-600 text-base">→ ${rec.newVal}回</span>
+            <span class="text-[11px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full ml-1">+${rec.diff}</span>
           </div>
         </div>
       `).join('');
 
       modal.classList.remove('hidden');
-      spawnConfetti();
+      launchConfetti();
     }
 
     function closeCelebrationModal(nextTab) {
-      document.getElementById('celebration-modal')?.classList.add('hidden');
-      const container = document.getElementById('confetti-container');
-      if (container) container.innerHTML = '';
-      if (nextTab) switchTab(nextTab);
+      const modal = document.getElementById('celebration-modal');
+      if (modal) modal.classList.add('hidden');
+      if (nextTab) {
+        switchTab(nextTab);
+      }
     }
 
-    function spawnConfetti() {
+    function launchConfetti() {
       const container = document.getElementById('confetti-container');
       if (!container) return;
       container.innerHTML = '';
-
-      const colors = ['#fbbf24', '#10b981', '#3b82f6', '#f43f5e', '#a855f7', '#f97316'];
-      const shapes = ['●', '★', '■', '▲', '⚽'];
-
-      for (let i = 0; i < 36; i++) {
-        const piece = document.createElement('span');
-        piece.className = 'confetti-piece font-bold';
-        piece.textContent = shapes[i % shapes.length];
-        piece.style.left = `${Math.random() * 96}%`;
-        piece.style.color = colors[i % colors.length];
-        piece.style.fontSize = `${10 + Math.random() * 10}px`;
-        piece.style.animationDuration = `${1.4 + Math.random() * 1.4}s`;
-        piece.style.animationDelay = `${Math.random() * 0.4}s`;
-        container.appendChild(piece);
+      const shapes = ['⚽', '⭐', '✨', '🎉', '🏆'];
+      for (let i = 0; i < 26; i++) {
+        const span = document.createElement('span');
+        span.className = 'confetti-piece text-lg sm:text-xl';
+        span.textContent = shapes[i % shapes.length];
+        span.style.left = `${Math.random() * 94}%`;
+        span.style.animationDuration = `${1.4 + Math.random() * 1.4}s`;
+        span.style.animationDelay = `${Math.random() * 0.45}s`;
+        container.appendChild(span);
       }
     }
 
@@ -1976,36 +1967,14 @@
      * 画面③：マイデータ（Chart.js 10部位レーダーチャート）
      * =========================================================
      */
-    function animateCountUp(elementId, targetValue, duration = 500) {
-      const el = document.getElementById(elementId);
-      if (!el) return;
-      const startTime = performance.now();
-      const target = Number(targetValue) || 0;
-
-      function step(now) {
-        const progress = Math.min((now - startTime) / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        el.textContent = Math.round(target * eased);
-        if (progress < 1) {
-          requestAnimationFrame(step);
-        } else {
-          el.textContent = target;
-        }
-      }
-      requestAnimationFrame(step);
-    }
-
     function renderMyDataView() {
       const player = getSelectedPlayer();
       if (!player) {
         animateCountUp('mydata-total-score', 0, 200);
         animateCountUp('mydata-total-growth', 0, 200);
-        const rankEl = document.getElementById('mydata-rank');
-        if (rankEl) rankEl.textContent = '-';
-        const adviceEl = document.getElementById('practice-advice-text');
-        if (adviceEl) adviceEl.textContent = '選手登録画面からメンバーを追加するとチャートが見られるよ！';
-        const partsGrid = document.getElementById('mydata-parts-grid');
-        if (partsGrid) partsGrid.innerHTML = '';
+        document.getElementById('mydata-rank').textContent = '-';
+        document.getElementById('practice-advice-text').textContent = '選手登録画面からメンバーを追加するとチャートが見られるよ！';
+        document.getElementById('mydata-parts-grid').innerHTML = '';
         if (radarChartInstance) {
           radarChartInstance.destroy();
           radarChartInstance = null;
@@ -2013,138 +1982,128 @@
         return;
       }
 
-      const totalScore = getTotalBest(player);
+      const totalBest = getTotalBest(player);
       const totalGrowth = getTotalGrowth(player);
 
-      // 総合順位を算出
+      // 総合順位を計算
       const sortedByTotal = state.players
         .slice()
         .sort((a, b) => getTotalBest(b) - getTotalBest(a));
-      const overallRank = sortedByTotal.findIndex(p => p.id === player.id) + 1;
+      let rank = 1;
+      for (let i = 0; i < sortedByTotal.length; i++) {
+        if (i > 0 && getTotalBest(sortedByTotal[i]) < getTotalBest(sortedByTotal[i - 1])) {
+          rank = i + 1;
+        }
+        if (sortedByTotal[i].id === player.id) break;
+      }
 
-      animateCountUp('mydata-total-score', totalScore, 550);
-      animateCountUp('mydata-total-growth', totalGrowth, 550);
-      const rankEl = document.getElementById('mydata-rank');
-      if (rankEl) rankEl.textContent = overallRank > 0 ? overallRank : '-';
+      animateCountUp('mydata-total-score', totalBest);
+      animateCountUp('mydata-total-growth', totalGrowth);
+      animateCountUp('mydata-rank', rank, 320);
 
-      // 練習アドバイス生成（一番回数が少ない部位を提案）
+      // 次に練習すると良い部位（最も回数が少ない部位）のアドバイス
       const sortedParts = BODY_PARTS
         .map(part => ({ part, val: Number(player.best?.[part.id]) || 0 }))
         .sort((a, b) => a.val - b.val);
-
       const weakest = sortedParts[0];
+      const strongest = sortedParts[sortedParts.length - 1];
       const adviceEl = document.getElementById('practice-advice-text');
-      if (adviceEl && weakest) {
-        if (totalScore === 0) {
-          adviceEl.textContent = `まずは得意な「インステップ」や「チョンチョン」から1回ずつチャレンジしてみよう！`;
-        } else {
-          adviceEl.innerHTML = `つぎのレベルアップ目標は <span class="underline decoration-amber-500 decoration-2">${weakest.part.icon} ${weakest.part.name}（現在 ${weakest.val}回）</span>！練習して十角形を大きくしよう！`;
-        }
+      if (adviceEl && weakest && strongest) {
+        adviceEl.innerHTML = `いちばん得意なのは <span class="text-green-700 underline">${strongest.part.icon} ${strongest.part.name}（${strongest.val}回）</span>！次は <span class="text-amber-700 underline">${weakest.part.icon} ${weakest.part.name}（${weakest.val}回）</span> を練習して十角形を大きくしよう！`;
       }
 
-      // Chart.js 十角形レーダーチャート描画
-      renderRadarChart(player);
-
-      // チャート下の10部位カード一覧描画
+      // 10部位の詳細カード一覧を描画
       const partsGrid = document.getElementById('mydata-parts-grid');
       if (partsGrid) {
         partsGrid.innerHTML = BODY_PARTS.map((part, idx) => {
-          const bestVal = Number(player.best?.[part.id]) || 0;
-          const growthVal = getPartGrowth(player, part.id);
-          const isWeakest = weakest && weakest.part.id === part.id && totalScore > 0;
-
+          const val = Number(player.best?.[part.id]) || 0;
+          const growth = getPartGrowth(player, part.id);
           return `
             <div
-              style="animation-delay: ${idx * 35}ms;"
-              class="animate-card-pop rounded-2xl p-3 border transition-all flex flex-col justify-between ${
-                isWeakest
-                  ? 'bg-amber-50/70 border-amber-300'
-                  : 'bg-white border-slate-200/90'
-              }"
+              style="animation-delay: ${idx * 30}ms;"
+              class="animate-card-pop bg-slate-50 border border-slate-200/90 rounded-2xl p-3 text-center space-y-1 shadow-2xs"
             >
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-xl">${part.icon}</span>
-                ${
-                  isWeakest
-                    ? '<span class="text-[9px] font-extrabold bg-amber-400 text-slate-900 px-1.5 py-0.5 rounded-full">練習ねらい目</span>'
-                    : growthVal > 0
-                      ? `<span class="text-[10px] font-extrabold bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full">+${growthVal}回</span>`
-                      : '<span class="text-[10px] font-bold text-slate-400">+0回</span>'
-                }
+              <div class="text-xl">${part.icon}</div>
+              <div class="text-xs font-extrabold text-slate-700 truncate">${part.name}</div>
+              <div class="text-lg sm:text-xl font-extrabold text-green-700 leading-tight">
+                ${val}<span class="text-[11px] ml-0.5">回</span>
               </div>
-
-              <div class="mt-1.5">
-                <div class="text-xs font-extrabold text-slate-700 truncate">${part.name}</div>
-                <div class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight mt-0.5">
-                  ${bestVal}<span class="text-xs font-bold text-slate-500 ml-0.5">回</span>
-                </div>
+              <div class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+                growth > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-200/70 text-slate-500'
+              }">
+                今月 +${growth}回
               </div>
             </div>
           `;
         }).join('');
       }
-    }
 
-    function renderRadarChart(player) {
+      // Chart.js 十角形レーダーチャート描画
       const canvas = document.getElementById('radar-chart');
-      if (!canvas || typeof Chart === 'undefined') return;
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
 
       if (radarChartInstance) {
         radarChartInstance.destroy();
-        radarChartInstance = null;
       }
 
-      const labels = BODY_PARTS.map(p => p.name);
-      const bestData = BODY_PARTS.map(p => Number(player.best?.[p.id]) || 0);
-      const baseData = BODY_PARTS.map(p => Number(player.baseline?.[p.id]) || 0);
-
+      const labels = BODY_PARTS.map(p => `${p.icon}${p.name}`);
+      const values = BODY_PARTS.map(p => Number(player.best?.[p.id]) || 0);
+      const maxVal = Math.max(...values, 10);
+      const suggestedMax = Math.ceil(maxVal * 1.15);
       const isMobile = window.innerWidth < 640;
 
-      radarChartInstance = new Chart(canvas, {
+      radarChartInstance = new Chart(ctx, {
         type: 'radar',
         data: {
           labels,
           datasets: [
             {
-              label: '現在の最高きろく',
-              data: bestData,
-              fill: true,
+              label: `${player.name}の最高記録`,
+              data: values,
               backgroundColor: 'rgba(22, 163, 74, 0.24)',
-              borderColor: '#16a34a',
+              borderColor: 'rgba(21, 128, 61, 1)',
               borderWidth: 3,
-              pointBackgroundColor: '#16a34a',
+              pointBackgroundColor: '#f59e0b',
               pointBorderColor: '#ffffff',
               pointBorderWidth: 2,
-              pointRadius: isMobile ? 3.5 : 4.5
-            },
-            {
-              label: '今月スタート時',
-              data: baseData,
-              fill: true,
-              backgroundColor: 'rgba(245, 158, 11, 0.12)',
-              borderColor: '#f59e0b',
-              borderWidth: 2,
-              borderDash: [4, 4],
-              pointBackgroundColor: '#f59e0b',
-              pointRadius: isMobile ? 2.5 : 3
+              pointRadius: isMobile ? 4 : 5,
+              pointHoverRadius: 7
             }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => ` 最高記録: ${context.parsed.r} 回`
+              }
+            }
+          },
           scales: {
             r: {
+              min: 0,
+              suggestedMax,
               beginAtZero: true,
               ticks: {
+                stepSize: Math.max(1, Math.ceil(suggestedMax / 5)),
                 backdropColor: 'transparent',
                 color: '#64748b',
                 font: {
-                  family: '"M PLUS Rounded 1c", sans-serif',
                   size: isMobile ? 9 : 11,
                   weight: 'bold'
-                },
-                maxTicksLimit: 5
+                }
+              },
+              grid: {
+                color: 'rgba(148, 163, 184, 0.35)'
+              },
+              angleLines: {
+                color: 'rgba(148, 163, 184, 0.35)'
               },
               pointLabels: {
                 color: '#1e293b',
@@ -2152,27 +2111,6 @@
                   family: '"M PLUS Rounded 1c", sans-serif',
                   size: isMobile ? 10 : 12,
                   weight: '800'
-                }
-              },
-              grid: {
-                color: 'rgba(148, 163, 184, 0.3)'
-              },
-              angleLines: {
-                color: 'rgba(148, 163, 184, 0.3)'
-              }
-            }
-          },
-          plugins: {
-            legend: {
-              position: 'bottom',
-              labels: {
-                boxWidth: 12,
-                padding: 12,
-                color: '#334155',
-                font: {
-                  family: '"M PLUS Rounded 1c", sans-serif',
-                  size: isMobile ? 11 : 12,
-                  weight: 'bold'
                 }
               }
             }
@@ -2183,11 +2121,11 @@
 
     /**
      * =========================================================
-     * 画面④：新規選手登録 ＆ コーチ・管理メニュー
+     * 画面④：選手新規登録 ＆ コーチ・管理メニュー
      * =========================================================
      */
     function renderRegisterView() {
-      // 学年選択ボタン
+      // 学年ボタン
       const gradeGrid = document.getElementById('new-grade-buttons');
       if (gradeGrid) {
         gradeGrid.innerHTML = [1, 2, 3, 4, 5, 6].map(g => {
@@ -2196,9 +2134,9 @@
             <button
               type="button"
               onclick="selectNewGrade(${g})"
-              class="py-3 px-3 rounded-2xl border-2 font-extrabold text-sm sm:text-base transition-all active:scale-95 ${
+              class="py-3 px-2 rounded-2xl border-2 font-extrabold text-sm sm:text-base transition-all active:scale-95 ${
                 active
-                  ? 'border-green-600 bg-green-600 text-white shadow-sm'
+                  ? 'border-green-600 bg-green-600 text-white shadow'
                   : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
               }"
             >
@@ -2232,6 +2170,62 @@
       renderManagePlayersList();
     }
 
+    function selectNewGrade(g) {
+      state.newPlayerGrade = g;
+      renderRegisterView();
+    }
+
+    function selectNewAvatar(av) {
+      state.newPlayerAvatar = av;
+      renderRegisterView();
+    }
+
+    async function registerNewPlayer() {
+      const nameInput = document.getElementById('new-player-name');
+      const rawName = (nameInput?.value || '').trim();
+
+      if (!rawName) {
+        showToast('⚠️', 'ニックネームを入力してね！');
+        nameInput?.focus();
+        return;
+      }
+
+      const zeroRecords = {};
+      BODY_PARTS.forEach(part => {
+        zeroRecords[part.id] = 0;
+      });
+
+      const newId = `player_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const newPlayer = {
+        id: newId,
+        name: rawName,
+        grade: state.newPlayerGrade,
+        avatar: state.newPlayerAvatar,
+        best: { ...zeroRecords },
+        baseline: { ...zeroRecords },
+        updatedAt: Date.now()
+      };
+
+      state.players.push(newPlayer);
+      state.selectedPlayerId = newId;
+      saveLocalBackup();
+
+      if (isCloudReady && rtdb) {
+        try {
+          lastLocalWriteTime = Date.now();
+          await set(getPlayerRef(newId), newPlayer);
+        } catch (e) {
+          console.error('Failed to register new player to cloud:', e);
+          showToast('⚠️', 'クラウド保存に失敗しましたが、端末には保存しました');
+        }
+      }
+
+      if (nameInput) nameInput.value = '';
+      syncPlayerSelectors();
+      showToast('🎉', `${newPlayer.avatar} ${newPlayer.name}選手を登録しました！`);
+      switchTab('input');
+    }
+
     function renderManagePlayersList() {
       const listEl = document.getElementById('manage-players-list');
       const countEl = document.getElementById('manage-players-count');
@@ -2263,7 +2257,7 @@
               <div class="min-w-0">
                 <div class="text-xs sm:text-sm font-extrabold text-slate-800 truncate flex items-center gap-1">
                   <span>${p.name}</span>
-                  ${isSample ? '<span class="text-[9px] font-bold bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded">初期</span>' : ''}
+                  ${isSample ? '<span class="text-[9px] font-bold bg-slate-200 text-slate-600 px-1.5 py-0.2 rounded">初期</span>' : ''}
                 </div>
                 <div class="text-[10px] font-bold text-slate-500">小学${p.grade}年生</div>
               </div>
@@ -2280,64 +2274,6 @@
       }).join('');
     }
 
-    function selectNewGrade(g) {
-      state.newPlayerGrade = g;
-      renderRegisterView();
-    }
-
-    function selectNewAvatar(av) {
-      state.newPlayerAvatar = av;
-      renderRegisterView();
-    }
-
-    async function registerNewPlayer() {
-      const nameInput = document.getElementById('new-player-name');
-      const rawName = (nameInput?.value || '').trim();
-      if (!rawName) {
-        showToast('⚠️', 'ニックネームを入力してね！');
-        nameInput?.focus();
-        return;
-      }
-
-      const emptyScores = {};
-      BODY_PARTS.forEach(part => {
-        emptyScores[part.id] = 0;
-      });
-
-      const newId = 'user_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-      const newPlayer = {
-        id: newId,
-        name: rawName,
-        grade: state.newPlayerGrade,
-        avatar: state.newPlayerAvatar,
-        best: { ...emptyScores },
-        baseline: { ...emptyScores },
-        createdAt: Date.now()
-      };
-
-      if (isCloudReady && rtdb) {
-        try {
-          lastLocalWriteTime = Date.now();
-          await set(getPlayerRef(newId), newPlayer);
-        } catch (e) {
-          console.error('Failed to register player:', e);
-          showToast('⚠️', '登録中に通信エラーが発生しました');
-          return;
-        }
-      } else {
-        state.players.push(newPlayer);
-      }
-
-      state.selectedPlayerId = newPlayer.id;
-      saveSelectedIdToHash(newPlayer.id);
-      saveLocalBackup();
-      syncPlayerSelectors();
-
-      if (nameInput) nameInput.value = '';
-      showToast('🎉', `${newPlayer.avatar} ${newPlayer.name}選手を登録しました！`);
-      switchTab('input');
-    }
-
     function confirmDeletePlayer(playerId) {
       const target = state.players.find(p => p.id === playerId);
       if (!target) return;
@@ -2346,25 +2282,23 @@
         '🗑️ 選手の削除',
         `${target.avatar} ${target.name}選手（小学${target.grade}年生）のデータを削除しますか？この操作は元に戻せません。`,
         async () => {
+          state.players = state.players.filter(p => p.id !== playerId);
+          if (state.selectedPlayerId === playerId) {
+            state.selectedPlayerId = state.players[0]?.id || null;
+          }
+          saveLocalBackup();
+
           if (isCloudReady && rtdb) {
             try {
               lastLocalWriteTime = Date.now();
               await remove(getPlayerRef(playerId));
             } catch (e) {
               console.error('Failed to delete player:', e);
-              showToast('⚠️', '削除中にエラーが発生しました');
-              return;
             }
-          } else {
-            state.players = state.players.filter(p => p.id !== playerId);
-            if (state.selectedPlayerId === playerId) {
-              state.selectedPlayerId = state.players[0]?.id || null;
-              saveSelectedIdToHash(state.selectedPlayerId);
-            }
-            saveLocalBackup();
-            syncPlayerSelectors();
-            renderRegisterView();
           }
+
+          syncPlayerSelectors();
+          renderRegisterView();
           showToast('🗑️', `${target.name}選手を削除しました`);
         }
       );
@@ -2372,115 +2306,110 @@
 
     function confirmClearSamplePlayers() {
       const sampleIds = new Set(getInitialPlayers().map(p => p.id));
-      const targetSamples = state.players.filter(p => sampleIds.has(p.id));
-      const sampleCount = targetSamples.length;
+      const sampleTargets = state.players.filter(p => sampleIds.has(p.id));
 
-      if (sampleCount === 0) {
+      if (sampleTargets.length === 0) {
         showToast('ℹ️', '初期サンプル選手はすでにすべて削除されています');
         return;
       }
 
       openConfirmModal(
         '🗑️ 初期サンプル選手を一括削除',
-        `最初から入っていたサンプル選手（${sampleCount}名）をすべて削除しますか？（新しく登録した選手のデータは残ります）`,
+        `最初から入っていたサンプル選手（${sampleTargets.length}名）をすべて削除しますか？（新しく登録した選手のデータは残ります）`,
         async () => {
+          state.players = state.players.filter(p => !sampleIds.has(p.id));
+          if (!state.players.some(p => p.id === state.selectedPlayerId)) {
+            state.selectedPlayerId = state.players[0]?.id || null;
+          }
+          saveLocalBackup();
+
           if (isCloudReady && rtdb) {
             try {
               lastLocalWriteTime = Date.now();
               const updates = {};
-              targetSamples.forEach(p => {
-                updates[p.id] = null;
+              sampleTargets.forEach(p => {
+                updates[`${DB_ROOT_PATH}/players/${p.id}`] = null;
               });
-              await update(getPlayersRef(), updates);
-              await set(getSeededRef(), true);
+              await update(ref(rtdb), updates);
             } catch (e) {
               console.error('Failed to clear sample players:', e);
-              showToast('⚠️', '一括削除中にエラーが発生しました');
-              return;
             }
-          } else {
-            state.players = state.players.filter(p => !sampleIds.has(p.id));
-            if (!state.players.some(p => p.id === state.selectedPlayerId)) {
-              state.selectedPlayerId = state.players[0]?.id || null;
-              saveSelectedIdToHash(state.selectedPlayerId);
-            }
-            saveLocalBackup();
-            syncPlayerSelectors();
-            renderRegisterView();
           }
-          showToast('✨', `初期サンプル選手（${sampleCount}名）を削除しました！`);
+
+          syncPlayerSelectors();
+          renderRegisterView();
+          showToast('✨', `初期サンプル選手（${sampleTargets.length}名）を削除しました！`);
         }
       );
     }
 
     function confirmResetBaseline() {
       openConfirmModal(
-        '📅 基準記録をリセット（新月スタート）',
-        '全員の「今月スタート時の記録」を現在の最高記録に更新し、今月の伸びしろを＋0回から再スタートしますか？',
+        '📅 新月スタート（基準記録リセット）',
+        '全員の「今月の伸びしろ（＋〇回）」を0回にリセットして、新しい月のチャレンジを始めますか？（最高記録そのものは消えません）',
         async () => {
-          if (isCloudReady && rtdb) {
+          const updates = {};
+          state.players.forEach(p => {
+            p.baseline = { ...(p.best || {}) };
+            updates[`${DB_ROOT_PATH}/players/${p.id}/baseline`] = { ...(p.best || {}) };
+          });
+          saveLocalBackup();
+
+          if (isCloudReady && rtdb && Object.keys(updates).length > 0) {
             try {
               lastLocalWriteTime = Date.now();
-              const updates = {};
-              state.players.forEach(p => {
-                updates[`${p.id}/baseline`] = { ...p.best };
-                updates[`${p.id}/updatedAt`] = Date.now();
-              });
-              await update(getPlayersRef(), updates);
+              await update(ref(rtdb), updates);
             } catch (e) {
               console.error('Failed to reset baseline:', e);
-              showToast('⚠️', 'リセット中にエラーが発生しました');
-              return;
             }
-          } else {
-            state.players.forEach(p => {
-              p.baseline = { ...p.best };
-            });
-            saveLocalBackup();
           }
-          showToast('📅', '新月スタート！全員の今月の伸びしろをリセットしました');
-          switchTab('ranking');
+
+          refreshCurrentView();
+          showToast('📅', '全員の基準記録をリセットしました！');
         }
       );
     }
 
     function confirmResetDemoData() {
       openConfirmModal(
-        '🔄 サンプルデータにもどす',
-        '初期のサンプル選手12名のデータを復元しますか？',
+        '🔄 サンプルデータ（12名）にもどす',
+        '現在のデータを消去して、最初のサンプルデータ（小学1年〜6年生の12名）に戻しますか？',
         async () => {
           const initialList = getInitialPlayers();
+          state.players = initialList;
+          state.selectedPlayerId = initialList[0].id;
+          state.draftInputs = {};
+          saveLocalBackup();
+
           if (isCloudReady && rtdb) {
             try {
               lastLocalWriteTime = Date.now();
-              const updates = {};
+              const playersMap = {};
               initialList.forEach(p => {
-                updates[p.id] = p;
+                playersMap[p.id] = p;
               });
-              await update(getPlayersRef(), updates);
-              await set(getSeededRef(), true);
+              await set(ref(rtdb, DB_ROOT_PATH), {
+                initialized: true,
+                players: playersMap
+              });
             } catch (e) {
-              console.error('Failed to restore demo data:', e);
-              showToast('⚠️', '復元中にエラーが発生しました');
-              return;
+              console.error('Failed to reset demo data:', e);
             }
-          } else {
-            state.players = initialList;
-            state.selectedPlayerId = state.players[0].id;
-            saveSelectedIdToHash(state.selectedPlayerId);
-            saveLocalBackup();
-            syncPlayerSelectors();
-            renderRegisterView();
           }
-          showToast('🔄', 'サンプルデータ（12名）にもどしました！');
+
+          syncPlayerSelectors();
+          refreshCurrentView();
+          showToast('🔄', 'サンプルデータ（12名）に戻しました！');
         }
       );
     }
 
     /**
+     * =========================================================
      * カスタム確認ダイアログ ＆ トースト通知
+     * =========================================================
      */
-    function openConfirmModal(title, message, onOk) {
+    function openConfirmModal(title, message, onConfirm) {
       const modal = document.getElementById('confirm-modal');
       const titleEl = document.getElementById('confirm-modal-title');
       const msgEl = document.getElementById('confirm-modal-message');
@@ -2489,21 +2418,20 @@
 
       titleEl.textContent = title;
       msgEl.textContent = message;
-      confirmCallback = onOk;
+      confirmCallback = onConfirm;
 
       okBtn.onclick = async () => {
         const cb = confirmCallback;
         closeConfirmModal();
-        if (typeof cb === 'function') {
-          await cb();
-        }
+        if (cb) await cb();
       };
 
       modal.classList.remove('hidden');
     }
 
     function closeConfirmModal() {
-      document.getElementById('confirm-modal')?.classList.add('hidden');
+      const modal = document.getElementById('confirm-modal');
+      if (modal) modal.classList.add('hidden');
       confirmCallback = null;
     }
 
@@ -2520,40 +2448,43 @@
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         banner.classList.add('hidden');
-      }, 3200);
+      }, 2800);
     }
 
-    // HTMLのonclick属性から呼び出せるようにグローバルへ公開
+    /**
+     * HTML属性（onclick / onchange / oninput）から呼び出せるようにグローバルへ登録
+     */
     Object.assign(window, {
-      openPlayerSwitcherModal,
-      closePlayerSwitcherModal,
-      selectPlayerFromSwitcher,
       switchTab,
       handlePlayerChange,
+      openPlayerSwitcherModal,
+      closePlayerSwitcherModal,
+      selectPlayerFromSheet,
       setRankingMode,
       setRankingPart,
       setRankingGrade,
-      inspectPlayerChart,
+      inspectPlayerFromRanking,
       adjustPartInput,
       onPartInputChange,
       saveRecords,
       closeCelebrationModal,
-      closeConfirmModal,
       selectNewGrade,
       selectNewAvatar,
       registerNewPlayer,
-      confirmResetBaseline,
+      confirmDeletePlayer,
       confirmClearSamplePlayers,
+      confirmResetBaseline,
       confirmResetDemoData,
-      confirmDeletePlayer
+      closeConfirmModal
     });
 
     /**
-     * 初期化処理
+     * アプリ起動処理
      */
-    document.addEventListener('DOMContentLoaded', () => {
-      switchTab('ranking');
+    window.addEventListener('DOMContentLoaded', () => {
       initCloudSync();
+      syncPlayerSelectors();
+      switchTab('ranking');
     });
   </script>
 </body>
