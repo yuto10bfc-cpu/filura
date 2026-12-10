@@ -807,6 +807,43 @@
           </button>
         </div>
 
+        <!-- 部位ごとの目標回数設定（管理者専用） -->
+        <div class="pt-3 border-t border-slate-100 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h4 class="text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-1.5">
+                <span>🎯</span>
+                <span><ruby>部位<rt>ぶい</rt></ruby>ごとの<ruby>目標回数<rt>もくひょうかいすう</rt></ruby><ruby>設定<rt>せってい</rt></ruby></span>
+              </h4>
+              <p class="text-[11px] font-bold text-slate-500 mt-0.5">
+                設定した目標は全員の「記録入力」「マイデータ」に自動で表示されます（0にすると非表示）。
+              </p>
+            </div>
+          </div>
+
+          <div id="admin-goals-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- JSで10部位の目標回数入力欄を生成 -->
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <button
+              type="button"
+              onclick="savePartGoals()"
+              class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-extrabold text-sm sm:text-base shadow-sm flex items-center justify-center gap-1.5 transition-all active:scale-95"
+            >
+              <span>🎯</span>
+              <span>目標回数を保存する</span>
+            </button>
+            <button
+              type="button"
+              onclick="clearPartGoals()"
+              class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 font-extrabold text-xs sm:text-sm transition-all active:scale-95"
+            >
+              すべて0に戻す
+            </button>
+          </div>
+        </div>
+
         <!-- 登録済みメンバーの個別削除リスト -->
         <div class="pt-3 border-t border-slate-100 space-y-2.5">
           <div class="flex items-center justify-between">
@@ -1080,6 +1117,7 @@
     const ADMIN_EMAIL = 'yuto10bfc@gmail.com';
     const DB_ROOT_PATH = 'firula_lifting_v1';
     const STORAGE_BACKUP_KEY = 'firula_lifting_backup_v1';
+    const STORAGE_GOALS_KEY = 'firula_lifting_goals_v1';
     const STORAGE_SELECTED_KEY = 'firula_lifting_selected_player_v1';
 
     /**
@@ -1285,6 +1323,7 @@
      */
     let state = {
       players: [],
+      partGoals: {},         // 部位ごとの目標回数 { [partId]: number }
       selectedPlayerId: localStorage.getItem(STORAGE_SELECTED_KEY) || 'p1',
       activeTab: 'ranking',
       rankingMode: 'growth', // 'growth' | 'total' | 'part'
@@ -1426,6 +1465,7 @@
     function saveLocalBackup() {
       try {
         localStorage.setItem(STORAGE_BACKUP_KEY, JSON.stringify(state.players));
+        localStorage.setItem(STORAGE_GOALS_KEY, JSON.stringify(state.partGoals || {}));
         if (state.selectedPlayerId) {
           localStorage.setItem(STORAGE_SELECTED_KEY, state.selectedPlayerId);
         }
@@ -1435,6 +1475,17 @@
     }
 
     function loadLocalBackup() {
+      try {
+        const rawGoals = localStorage.getItem(STORAGE_GOALS_KEY);
+        if (rawGoals) {
+          const parsedGoals = JSON.parse(rawGoals);
+          if (parsedGoals && typeof parsedGoals === 'object') {
+            state.partGoals = parsedGoals;
+          }
+        }
+      } catch (e) {
+        console.warn('LocalStorage goals read skipped:', e);
+      }
       try {
         const raw = localStorage.getItem(STORAGE_BACKUP_KEY);
         if (raw) {
@@ -1452,6 +1503,15 @@
 
     function getPlayerRef(playerId) {
       return rtdb.ref(`${DB_ROOT_PATH}/players/${playerId}`);
+    }
+
+    function getGoalsRef() {
+      return rtdb.ref(`${DB_ROOT_PATH}/goals`);
+    }
+
+    function getPartGoal(partId) {
+      const val = Number(state.partGoals?.[partId]) || 0;
+      return val > 0 ? val : 0;
     }
 
     /**
@@ -1495,6 +1555,15 @@
             baseline: p.baseline || {},
             isSample: Boolean(p.isSample)
           }));
+
+          const loadedGoals = {};
+          if (data.goals && typeof data.goals === 'object') {
+            BODY_PARTS.forEach(part => {
+              const gVal = Number(data.goals[part.id]) || 0;
+              if (gVal > 0) loadedGoals[part.id] = gVal;
+            });
+          }
+          state.partGoals = loadedGoals;
 
           if (!isFirstSnapshot && Date.now() - lastLocalWriteTime > 2000) {
             showToast('📡', '他のスマホから記録が更新されました！');
@@ -2070,8 +2139,11 @@
       const playerDraft = state.draftInputs[player.id] || {};
 
       grid.innerHTML = BODY_PARTS.map((part, idx) => {
-        const bestVal = Number(player.best?.[part.id]) || 0;
+        const bestVal = getPartScore(player.best, part.id);
         const growthVal = getPartGrowth(player, part.id);
+        const goalVal = getPartGoal(part.id);
+        const goalCleared = goalVal > 0 && bestVal >= goalVal;
+        const goalRemaining = Math.max(0, goalVal - bestVal);
         const hasDraft = Object.prototype.hasOwnProperty.call(playerDraft, part.id);
         const displayVal = hasDraft ? playerDraft[part.id] : bestVal;
         const numericVal = parseInt(displayVal, 10) || 0;
@@ -2103,13 +2175,26 @@
                   NEW RECORD!
                 </span>
                 <div class="text-xs font-extrabold text-green-700">
-                  最高 <span class="text-sm">${bestVal}</span>回
+                  最高 <span class="font-num text-sm">${bestVal}</span>回
                 </div>
                 <div class="text-[10px] font-bold text-amber-600">
-                  今月 +${growthVal}回
+                  今月 <span class="font-num">+${growthVal}</span>回
                 </div>
               </div>
             </div>
+
+            ${
+              goalVal > 0
+                ? `<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold ${
+                    goalCleared
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      : 'bg-sky-50 text-sky-800 border border-sky-200'
+                  }">
+                    <span>🎯 目標 <span class="font-num">${goalVal}</span>回</span>
+                    <span>${goalCleared ? '✨ 目標クリア！' : `あと <span class="font-num">${goalRemaining}</span>回`}</span>
+                  </div>`
+                : ''
+            }
 
             <!-- 片手でも押しやすい大きな増減ボタン ＆ 数値入力 -->
             <div class="flex items-center gap-1.5 sm:gap-2">
@@ -2412,6 +2497,9 @@
         const part = entry.part;
         const bestVal = entry.rawScore;
         const growthVal = getPartGrowth(player, part.id);
+        const goalVal = getPartGoal(part.id);
+        const goalPct = goalVal > 0 ? Math.min(100, Math.round((bestVal / goalVal) * 100)) : 0;
+        const goalCleared = goalVal > 0 && bestVal >= goalVal;
         const isWeakest = weakest && weakest.part.id === part.id && strongest && strongest.val > 0;
 
         return `
@@ -2441,6 +2529,19 @@
             <div class="font-num text-xl font-extrabold text-green-700 leading-none">
               ${bestVal}<span class="font-sans text-xs font-bold text-slate-500 ml-0.5">回</span>
             </div>
+            ${
+              goalVal > 0
+                ? `<div class="pt-1 space-y-1">
+                    <div class="flex items-center justify-between text-[10px] font-extrabold ${goalCleared ? 'text-emerald-600' : 'text-slate-500'}">
+                      <span>${goalCleared ? '🎯 クリア!' : `目標 ${goalVal}回`}</span>
+                      <span class="font-num">${goalPct}%</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full rounded-full ${goalCleared ? 'bg-emerald-500' : 'bg-sky-500'}" style="width: ${goalPct}%;"></div>
+                    </div>
+                  </div>`
+                : ''
+            }
           </div>
         `;
       }).join('');
@@ -2671,8 +2772,37 @@
         }).join('');
       }
 
-      // 登録済み選手管理リスト（管理者のみ描画）
+      // 登録済み選手管理リスト・目標回数設定フォーム（管理者のみ描画）
       if (!isAdminUser) return;
+
+      const goalsGridEl = document.getElementById('admin-goals-grid');
+      if (goalsGridEl) {
+        goalsGridEl.innerHTML = BODY_PARTS.map(part => {
+          const currentGoal = getPartGoal(part.id);
+          return `
+            <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-lg shrink-0">${part.icon}</span>
+                <label for="admin-goal-${part.id}" class="text-xs sm:text-sm font-extrabold text-slate-800 truncate">
+                  ${part.shortName}
+                </label>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="100000"
+                  id="admin-goal-${part.id}"
+                  value="${currentGoal}"
+                  class="font-num w-20 text-right text-sm sm:text-base font-extrabold bg-white border-2 border-slate-200 focus:border-green-500 rounded-xl px-2 py-1 text-slate-900 focus:outline-none"
+                />
+                <span class="text-xs font-bold text-slate-500">回</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
 
       const manageCountEl = document.getElementById('manage-players-count');
       const manageListEl = document.getElementById('manage-players-list');
@@ -2702,6 +2832,71 @@
           `).join('');
         }
       }
+    }
+
+    async function savePartGoals() {
+      if (!isAdminUser) {
+        showToast('🔒', '目標回数の設定は管理者ログイン中のみ実行できます');
+        return;
+      }
+
+      const nextGoals = {};
+      BODY_PARTS.forEach(part => {
+        const inputEl = document.getElementById(`admin-goal-${part.id}`);
+        const parsed = Math.min(100000, Math.max(0, parseInt(inputEl?.value, 10) || 0));
+        nextGoals[part.id] = parsed;
+      });
+
+      if (isCloudReady && rtdb) {
+        try {
+          lastLocalWriteTime = Date.now();
+          await getGoalsRef().set(nextGoals);
+        } catch (e) {
+          console.error('Failed to save part goals:', e);
+          showToast('⚠️', '目標回数の保存に失敗しました（管理者権限を確認してください）');
+          return;
+        }
+      }
+
+      const activeGoals = {};
+      BODY_PARTS.forEach(part => {
+        if (nextGoals[part.id] > 0) activeGoals[part.id] = nextGoals[part.id];
+      });
+      state.partGoals = activeGoals;
+      saveLocalBackup();
+      refreshCurrentView();
+      showToast('🎯', '部位ごとの目標回数を保存しました！');
+    }
+
+    function clearPartGoals() {
+      if (!isAdminUser) {
+        showToast('🔒', 'この操作は管理者ログイン中のみ実行できます');
+        return;
+      }
+      openConfirmModal(
+        '目標回数のリセット',
+        '全部位の目標回数を0（未設定）に戻してもよろしいですか？',
+        async () => {
+          const emptyGoals = {};
+          BODY_PARTS.forEach(part => { emptyGoals[part.id] = 0; });
+
+          if (isCloudReady && rtdb) {
+            try {
+              lastLocalWriteTime = Date.now();
+              await getGoalsRef().set(emptyGoals);
+            } catch (e) {
+              console.error('Failed to clear part goals:', e);
+              showToast('⚠️', '目標回数のリセットに失敗しました');
+              return;
+            }
+          }
+
+          state.partGoals = {};
+          saveLocalBackup();
+          refreshCurrentView();
+          showToast('🗑️', '全部位の目標回数をリセットしました');
+        }
+      );
     }
 
     async function registerNewPlayer() {
