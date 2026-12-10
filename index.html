@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>フィルーラ リフティングチャレンジ</title>
-  <!-- Google Fonts: 小学生にも読みやすい丸ゴシックフォント -->
+  <!-- Google Fonts: 小学生にも読みやすい丸ゴシックフォント ＆ 数字用欧文フォント(Outfit) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -16,6 +16,7 @@
         extend: {
           fontFamily: {
             sans: ['"M PLUS Rounded 1c"', 'sans-serif'],
+            num: ['"Outfit"', '"M PLUS Rounded 1c"', 'sans-serif'],
           },
         },
       },
@@ -178,6 +179,78 @@
     }
     .animate-sheet-up {
       animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 数字用モダン欧文フォント（Outfit） */
+    .font-num {
+      font-family: 'Outfit', 'M PLUS Rounded 1c', sans-serif;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    /* =========================================================
+       選手カード（ステータスカード）ランク別装飾スタイル
+       白ベースの清潔感を保ちつつ、枠線・影・控えめな光沢で差別化
+    ========================================================= */
+    .player-status-card {
+      position: relative;
+      border-radius: 1.75rem;
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.3s ease;
+    }
+
+    /* ブロンズ（通常） */
+    .player-card-bronze {
+      background: linear-gradient(145deg, #ffffff 0%, #fffbf7 65%, #f0fdf4 100%);
+      border: 2.5px solid #d99b66;
+      box-shadow: 0 12px 28px -10px rgba(180, 83, 9, 0.16), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+    }
+
+    /* シルバー */
+    .player-card-silver {
+      background: linear-gradient(145deg, #ffffff 0%, #f8fafc 60%, #eff6ff 100%);
+      border: 2.5px solid #94a3b8;
+      box-shadow: 0 14px 32px -10px rgba(56, 189, 248, 0.22), 0 4px 14px -4px rgba(15, 23, 42, 0.08);
+    }
+
+    /* ゴールド */
+    .player-card-gold {
+      background: linear-gradient(145deg, #ffffff 0%, #fffdf2 60%, #fef3c7 100%);
+      border: 2.5px solid #f59e0b;
+      box-shadow: 0 16px 36px -10px rgba(245, 158, 11, 0.32), 0 0 0 3px rgba(251, 191, 36, 0.15);
+    }
+
+    /* レインボー（ホログラム風の控えめな光沢アニメーション） */
+    .player-card-rainbow {
+      background:
+        linear-gradient(145deg, #ffffff 0%, #fdfaff 55%, #f0f9ff 100%) padding-box,
+        linear-gradient(125deg, #ec4899, #f59e0b, #10b981, #06b6d4, #6366f1, #ec4899) border-box;
+      border: 3px solid transparent;
+      box-shadow: 0 18px 40px -12px rgba(99, 102, 241, 0.28), 0 6px 18px -6px rgba(236, 72, 153, 0.18);
+    }
+    .player-card-rainbow::after {
+      content: '';
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(
+        115deg,
+        transparent 38%,
+        rgba(255, 255, 255, 0.65) 47%,
+        rgba(196, 181, 253, 0.24) 50%,
+        rgba(103, 232, 249, 0.24) 53%,
+        transparent 62%
+      );
+      transform: translateX(-100%) rotate(8deg);
+      animation: holoShimmer 4.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes holoShimmer {
+      0%, 15% {
+        transform: translateX(-95%) rotate(8deg);
+      }
+      55%, 100% {
+        transform: translateX(95%) rotate(8deg);
+      }
     }
   </style>
 </head>
@@ -484,70 +557,125 @@
     </section>
 
     <!-- =======================================================
-         画面③：マイデータ（10部位レーダーチャート ＆ 部位別カード）
+         画面③：マイデータ（選手ステータスカード ＆ Tスコアレーダーチャート）
     ======================================================= -->
     <section id="view-mydata" class="hidden space-y-4 sm:space-y-5">
-      <!-- プレイヤー選択 ＆ サマリー -->
-      <div class="bg-white rounded-3xl p-3.5 sm:p-5 shadow-sm border border-slate-200/80 space-y-3.5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <h2 class="text-base sm:text-xl font-extrabold text-slate-800 flex items-center gap-1.5 sm:gap-2">
-            <span class="text-xl sm:text-2xl">📊</span>
-            <span>マイデータ・チャート</span>
-          </h2>
-          <select
-            id="mydata-player-select"
-            onchange="handlePlayerChange(this.value)"
-            class="w-full sm:w-auto text-base font-extrabold bg-slate-50 border-2 border-slate-200 focus:border-green-500 rounded-2xl px-3.5 py-2.5 text-slate-800 focus:outline-none"
-          >
-            <!-- JSでオプション生成 -->
-          </select>
+      <!-- プレイヤー選択バー -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+        <h2 class="text-base sm:text-xl font-extrabold text-slate-800 flex items-center gap-1.5 sm:gap-2">
+          <span class="text-xl sm:text-2xl">🪪</span>
+          <span><ruby>選手<rt>せんしゅ</rt></ruby>ステータスカード</span>
+        </h2>
+        <select
+          id="mydata-player-select"
+          onchange="handlePlayerChange(this.value)"
+          class="w-full sm:w-auto text-sm sm:text-base font-extrabold bg-white border-2 border-slate-200 focus:border-green-500 rounded-2xl px-3.5 py-2 text-slate-800 shadow-xs focus:outline-none"
+        >
+          <!-- JSでオプション生成 -->
+        </select>
+      </div>
+
+      <!-- 選手カード（ステータスカード）本体 -->
+      <div id="player-status-card" class="player-status-card player-card-bronze p-4 sm:p-6 space-y-4">
+        <!-- 上段：ランクバッジ ＆ 総合順位 -->
+        <div class="relative z-10 flex items-center justify-between gap-2 flex-wrap">
+          <div id="card-rank-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold tracking-wide bg-gradient-to-r from-orange-200 via-amber-200 to-orange-300 text-amber-950">
+            <span id="card-rank-icon">🥉</span>
+            <span id="card-rank-name">ブロンズ</span>
+            <span id="card-rank-en" class="font-num text-[10px] sm:text-xs opacity-80 ml-0.5">BRONZE</span>
+          </div>
+          <div class="inline-flex items-center gap-1.5 bg-white/90 border border-slate-200/80 px-3 py-1 rounded-full shadow-2xs">
+            <span class="text-[10px] sm:text-xs font-extrabold text-slate-500"><ruby>総合<rt>そうごう</rt></ruby></span>
+            <span class="font-num text-sm sm:text-base font-extrabold text-sky-700"><span id="mydata-rank">1</span><span class="font-sans text-[11px] ml-0.5">位</span></span>
+          </div>
         </div>
 
-        <!-- 3つのKPIカード -->
-        <div class="grid grid-cols-3 gap-2 sm:gap-4">
-          <div class="bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200 rounded-2xl p-2.5 sm:p-3 text-center">
-            <div class="text-[10px] sm:text-xs font-extrabold text-green-800">
+        <!-- 中段：アバター・選手名 ＆ 合計回数（大スコア） -->
+        <div class="relative z-10 flex items-center justify-between gap-3 sm:gap-5">
+          <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+            <div id="card-avatar-ring" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white border-2 border-slate-200 shadow-sm flex items-center justify-center text-4xl sm:text-5xl shrink-0">
+              <span id="card-player-avatar">⚽</span>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="card-player-grade" class="text-[10px] sm:text-xs font-extrabold bg-green-100 text-green-800 px-2 py-0.5 rounded-full">小学1年生</span>
+                <span class="text-[10px] sm:text-xs font-extrabold text-amber-600 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                  今月 <span class="font-num">+<span id="mydata-total-growth">0</span></span>回
+                </span>
+              </div>
+              <h3 id="card-player-name" class="text-xl sm:text-3xl font-extrabold text-slate-900 truncate mt-1 leading-tight">
+                選手名
+              </h3>
+            </div>
+          </div>
+
+          <!-- 全10部位合計スコア -->
+          <div class="text-right shrink-0 bg-white/85 border border-slate-200/80 rounded-2xl px-3.5 sm:px-5 py-2.5 shadow-2xs">
+            <div class="text-[10px] sm:text-xs font-extrabold text-slate-500">
               10<ruby>部位<rt>ぶい</rt></ruby><ruby>合計<rt>ごうけい</rt></ruby>
             </div>
-            <div class="text-lg sm:text-3xl font-extrabold text-green-700 mt-0.5 sm:mt-1">
-              <span id="mydata-total-score">0</span><span class="text-[11px] sm:text-sm ml-0.5">回</span>
+            <div id="card-total-accent" class="font-num text-2xl sm:text-4xl font-black text-emerald-700 leading-none mt-0.5">
+              <span id="mydata-total-score">0</span><span class="font-sans text-xs sm:text-sm font-extrabold text-slate-500 ml-0.5">回</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 下段：最も得意な部位 ＆ 次ランクへの進捗バー -->
+        <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <!-- 最も得意な部位（トップスコア） -->
+          <div class="bg-white/90 border border-slate-200/80 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-2xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="card-top-part-icon" class="text-2xl shrink-0">👟</span>
+              <div class="min-w-0">
+                <div class="text-[10px] font-extrabold text-slate-400">いちばん<ruby>得意<rt>とくい</rt></ruby>な<ruby>部位<rt>ぶい</rt></ruby></div>
+                <div id="card-top-part-name" class="text-sm sm:text-base font-extrabold text-slate-800 truncate">インステップ</div>
+              </div>
+            </div>
+            <div class="font-num text-lg sm:text-xl font-extrabold text-green-700 shrink-0">
+              <span id="card-top-part-score">0</span><span class="font-sans text-[11px] font-bold text-slate-500 ml-0.5">回</span>
             </div>
           </div>
 
-          <div class="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-2.5 sm:p-3 text-center">
-            <div class="text-[10px] sm:text-xs font-extrabold text-amber-800">
-              <ruby>今月<rt>こんげつ</rt></ruby>の<ruby>伸<rt>の</rt></ruby>び
+          <!-- 次のランクまでの進捗 -->
+          <div class="bg-white/90 border border-slate-200/80 rounded-2xl px-3.5 py-2.5 flex flex-col justify-center gap-1.5 shadow-2xs">
+            <div class="flex items-center justify-between text-[11px] font-extrabold">
+              <span id="card-next-rank-text" class="text-slate-600">次のランクまであと 300回</span>
+              <span id="card-next-rank-pct" class="font-num text-emerald-700">0%</span>
             </div>
-            <div class="text-lg sm:text-3xl font-extrabold text-amber-600 mt-0.5 sm:mt-1">
-              +<span id="mydata-total-growth">0</span><span class="text-[11px] sm:text-sm ml-0.5">回</span>
-            </div>
-          </div>
-
-          <div class="bg-gradient-to-br from-sky-50 to-indigo-50 border border-sky-200 rounded-2xl p-2.5 sm:p-3 text-center">
-            <div class="text-[10px] sm:text-xs font-extrabold text-sky-800">
-              <ruby>総合<rt>そうごう</rt></ruby>じゅんい
-            </div>
-            <div class="text-lg sm:text-3xl font-extrabold text-sky-700 mt-0.5 sm:mt-1">
-              <span id="mydata-rank">1</span><span class="text-[11px] sm:text-sm ml-0.5">位</span>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="card-next-rank-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500 transition-all duration-700" style="width: 0%;"></div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 十角形レーダーチャート -->
+      <!-- 十角形レーダーチャート（Tスコア対応） -->
       <div class="bg-white rounded-3xl p-3.5 sm:p-6 shadow-sm border border-slate-200/80 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm sm:text-lg font-extrabold text-slate-800 flex items-center gap-1.5">
-            <span>🕸️</span>
-            <span>10<ruby>部位<rt>ぶい</rt></ruby> レーダーチャート</span>
-          </h3>
-          <span class="text-[11px] sm:text-xs font-bold text-slate-500">
-            <ruby>最高<rt>さいこう</rt></ruby>きろく
-          </span>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+          <div>
+            <h3 class="text-sm sm:text-lg font-extrabold text-slate-800 flex items-center gap-1.5">
+              <span>🕸️</span>
+              <span>10<ruby>部位<rt>ぶい</rt></ruby> パワーバランス</span>
+            </h3>
+            <p class="text-[11px] font-bold text-slate-400">
+              <ruby>難易度<rt>なんいど</rt></ruby>の<ruby>差<rt>さ</rt></ruby>を<ruby>調整<rt>ちょうせい</rt></ruby>したグラフ（タップで<ruby>実際<rt>じっさい</rt></ruby>の<ruby>回数<rt>かいすう</rt></ruby>を<ruby>表示<rt>ひょうじ</rt></ruby>）
+            </p>
+          </div>
+          <!-- 凡例バッジ -->
+          <div class="flex items-center gap-3 text-[11px] font-extrabold text-slate-600 shrink-0">
+            <span class="inline-flex items-center gap-1">
+              <span id="chart-legend-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+              <span>じぶん</span>
+            </span>
+            <span class="inline-flex items-center gap-1 text-slate-400">
+              <span class="w-4 border-t-2 border-dashed border-slate-400 inline-block"></span>
+              <span>スクール平均</span>
+            </span>
+          </div>
         </div>
 
-        <!-- レスポンシブChart.jsコンテナ（スマホ画面幅に最適化） -->
-        <div class="relative w-full max-w-lg mx-auto h-72 sm:h-96">
+        <!-- レスポンシブChart.jsコンテナ（スマホ画面幅で見切れない高さ・余白） -->
+        <div class="relative w-full max-w-xl mx-auto h-80 sm:h-[420px]">
           <canvas id="radar-chart"></canvas>
         </div>
 
@@ -955,6 +1083,118 @@
     const STORAGE_SELECTED_KEY = 'firula_lifting_selected_player_v1';
 
     /**
+     * =========================================================
+     * 【調整用設定①】選手ランクのしきい値 ＆ デザイン設定
+     * ※ minTotal（全10部位の合計回数）を変更するだけでランク基準を調整できます
+     * =========================================================
+     */
+    const PLAYER_RANKS = [
+      {
+        id: 'rainbow',
+        name: 'レインボー',
+        enLabel: 'RAINBOW',
+        icon: '🌈',
+        minTotal: 3000,
+        cardClass: 'player-card-rainbow',
+        badgeClass: 'bg-gradient-to-r from-fuchsia-500 via-amber-400 to-cyan-500 text-white shadow-sm',
+        accentTextClass: 'text-indigo-700',
+        barClass: 'bg-gradient-to-r from-fuchsia-500 via-amber-400 to-cyan-500',
+        chartColors: {
+          center: 'rgba(56, 189, 248, 0.18)',
+          mid:    'rgba(168, 85, 247, 0.30)',
+          outer:  'rgba(236, 72, 153, 0.36)',
+          border: 'rgb(124, 58, 237)',
+          point:  'rgb(236, 72, 153)',
+          dotBg:  'bg-violet-600'
+        }
+      },
+      {
+        id: 'gold',
+        name: 'ゴールド',
+        enLabel: 'GOLD',
+        icon: '🥇',
+        minTotal: 1000,
+        cardClass: 'player-card-gold',
+        badgeClass: 'bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-slate-900 shadow-sm',
+        accentTextClass: 'text-amber-700',
+        barClass: 'bg-gradient-to-r from-amber-400 to-orange-500',
+        chartColors: {
+          center: 'rgba(254, 240, 138, 0.22)',
+          mid:    'rgba(251, 191, 36, 0.30)',
+          outer:  'rgba(245, 158, 11, 0.38)',
+          border: 'rgb(217, 119, 6)',
+          point:  'rgb(234, 88, 12)',
+          dotBg:  'bg-amber-500'
+        }
+      },
+      {
+        id: 'silver',
+        name: 'シルバー',
+        enLabel: 'SILVER',
+        icon: '🥈',
+        minTotal: 300,
+        cardClass: 'player-card-silver',
+        badgeClass: 'bg-gradient-to-r from-slate-200 via-slate-100 to-slate-300 text-slate-800 border border-slate-300 shadow-2xs',
+        accentTextClass: 'text-sky-700',
+        barClass: 'bg-gradient-to-r from-sky-500 to-indigo-500',
+        chartColors: {
+          center: 'rgba(186, 230, 253, 0.22)',
+          mid:    'rgba(56, 189, 248, 0.28)',
+          outer:  'rgba(14, 165, 233, 0.38)',
+          border: 'rgb(2, 132, 199)',
+          point:  'rgb(14, 165, 233)',
+          dotBg:  'bg-sky-500'
+        }
+      },
+      {
+        id: 'bronze',
+        name: 'ブロンズ',
+        enLabel: 'BRONZE',
+        icon: '🥉',
+        minTotal: 0,
+        cardClass: 'player-card-bronze',
+        badgeClass: 'bg-gradient-to-r from-orange-200 via-amber-200 to-orange-300 text-amber-950 border border-orange-300/80',
+        accentTextClass: 'text-emerald-700',
+        barClass: 'bg-gradient-to-r from-emerald-500 to-cyan-500',
+        chartColors: {
+          center: 'rgba(167, 243, 208, 0.22)',
+          mid:    'rgba(16, 185, 129, 0.26)',
+          outer:  'rgba(6, 182, 212, 0.36)',
+          border: 'rgb(16, 185, 129)',
+          point:  'rgb(245, 158, 11)',
+          dotBg:  'bg-emerald-500'
+        }
+      }
+    ];
+
+    /**
+     * =========================================================
+     * 【調整用設定②】レーダーチャート Tスコア（偏差値）基準設定
+     * ※ 対数変換 val = Math.log10(記録 + 1) を用いて T = 50 + 10 * ((val - mean) / stdDev) で算出
+     * =========================================================
+     */
+    const T_SCORE_CONFIG = {
+      minScore: 20,            // グラフ描画用の下限キャップ
+      maxScore: 80,            // グラフ描画用の上限キャップ
+      averageLine: 50,         // スクール平均ラインの基準値
+      crownThreshold: 70,      // このTスコア以上（または上限到達）でラベルに「👑」を表示
+      minPlayersForDynamic: 3, // 全ユーザーデータから平均・標準偏差を動的計算する最小人数
+      // 人数が少ない場合のフォールバック基準値（log10(回数 + 1) の平均・標準偏差）
+      fallbackStats: {
+        instep:   { mean: 1.50, stdDev: 0.70 },
+        chonchon: { mean: 1.70, stdDev: 0.70 },
+        inside:   { mean: 1.10, stdDev: 0.60 },
+        outside:  { mean: 0.90, stdDev: 0.60 },
+        momo:     { mean: 1.20, stdDev: 0.60 },
+        head:     { mean: 0.80, stdDev: 0.60 },
+        shoulder: { mean: 0.60, stdDev: 0.50 },
+        heel:     { mean: 0.50, stdDev: 0.50 },
+        shin:     { mean: 0.60, stdDev: 0.50 },
+        toe:      { mean: 0.80, stdDev: 0.50 }
+      }
+    };
+
+    /**
      * リフティング対象10部位の定義
      */
     const BODY_PARTS = [
@@ -1334,27 +1574,105 @@
     }
 
     /**
-     * 計算ヘルパー関数
+     * 計算ヘルパー関数（既存DBの thigh / momo キー互換対応）
      */
+    function getPartScore(recordObj, partId) {
+      if (!recordObj) return 0;
+      if (partId === 'momo') {
+        const momoVal = Number(recordObj.momo) || 0;
+        const thighVal = Number(recordObj.thigh) || 0;
+        return Math.max(momoVal, thighVal);
+      }
+      return Number(recordObj[partId]) || 0;
+    }
+
     function getSelectedPlayer() {
       return state.players.find(p => p.id === state.selectedPlayerId) || state.players[0] || null;
     }
 
     function getPlayerTotal(player) {
       if (!player) return 0;
-      return BODY_PARTS.reduce((sum, part) => sum + (Number(player.best?.[part.id]) || 0), 0);
+      return BODY_PARTS.reduce((sum, part) => sum + getPartScore(player.best, part.id), 0);
     }
 
     function getPartGrowth(player, partId) {
       if (!player) return 0;
-      const best = Number(player.best?.[partId]) || 0;
-      const base = Number(player.baseline?.[partId]) || 0;
+      const best = getPartScore(player.best, partId);
+      const base = getPartScore(player.baseline, partId);
       return Math.max(0, best - base);
     }
 
     function getPlayerTotalGrowth(player) {
       if (!player) return 0;
       return BODY_PARTS.reduce((sum, part) => sum + getPartGrowth(player, part.id), 0);
+    }
+
+    /**
+     * 合計回数から現在の選手ランクと次ランク進捗を取得
+     */
+    function getPlayerRankInfo(totalScore) {
+      // PLAYER_RANKS は minTotal の降順
+      const currentIdx = PLAYER_RANKS.findIndex(r => totalScore >= r.minTotal);
+      const safeIdx = currentIdx >= 0 ? currentIdx : PLAYER_RANKS.length - 1;
+      const current = PLAYER_RANKS[safeIdx];
+      const next = safeIdx > 0 ? PLAYER_RANKS[safeIdx - 1] : null;
+
+      if (!next) {
+        return { current, next: null, remaining: 0, progressPct: 100 };
+      }
+      const span = Math.max(1, next.minTotal - current.minTotal);
+      const progressed = Math.max(0, totalScore - current.minTotal);
+      const progressPct = Math.min(100, Math.round((progressed / span) * 100));
+      const remaining = Math.max(0, next.minTotal - totalScore);
+      return { current, next, remaining, progressPct };
+    }
+
+    /**
+     * レーダーチャート描画用の Tスコア（偏差値）算出
+     * 1. val = Math.log10(記録 + 1) で対数変換（外れ値対策）
+     * 2. T = 50 + 10 * ((val - mean) / stdDev)（stdDev == 0 のときは 50）
+     * 3. 描画用Tスコアは T_SCORE_CONFIG.minScore(20) 〜 maxScore(80) にクリップ
+     */
+    function computeTScoreProfile(player) {
+      const players = state.players || [];
+      const useDynamic = players.length >= T_SCORE_CONFIG.minPlayersForDynamic;
+
+      return BODY_PARTS.map(part => {
+        const rawScore = getPartScore(player.best, part.id);
+        const logVal = Math.log10(Math.max(0, rawScore) + 1);
+
+        let mean = 0;
+        let stdDev = 0;
+
+        if (useDynamic) {
+          const logValues = players.map(p => Math.log10(Math.max(0, getPartScore(p.best, part.id)) + 1));
+          mean = logValues.reduce((acc, v) => acc + v, 0) / logValues.length;
+          const variance = logValues.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / logValues.length;
+          stdDev = Math.sqrt(variance);
+        } else {
+          const fb = T_SCORE_CONFIG.fallbackStats[part.id] || { mean: 1.0, stdDev: 0.6 };
+          mean = fb.mean;
+          stdDev = fb.stdDev;
+        }
+
+        let rawT = T_SCORE_CONFIG.averageLine;
+        if (Number.isFinite(stdDev) && stdDev > 1e-9) {
+          rawT = 50 + 10 * ((logVal - mean) / stdDev);
+        }
+
+        const clampedT = Math.max(
+          T_SCORE_CONFIG.minScore,
+          Math.min(T_SCORE_CONFIG.maxScore, rawT)
+        );
+        const isCrown = rawScore > 0 && (clampedT >= T_SCORE_CONFIG.crownThreshold || clampedT >= T_SCORE_CONFIG.maxScore);
+
+        return {
+          part,
+          rawScore,
+          tScore: Math.round(clampedT * 10) / 10,
+          isCrown
+        };
+      });
     }
 
     /**
@@ -1633,7 +1951,7 @@
           score = getPlayerTotal(p);
           subText = `今月 +${getPlayerTotalGrowth(p)}回`;
         } else {
-          score = Number(p.best?.[state.rankingPartId]) || 0;
+          score = getPartScore(p.best, state.rankingPartId);
           subText = `今月 +${getPartGrowth(p, state.rankingPartId)}回`;
         }
         return { player: p, score, subText };
@@ -1715,8 +2033,8 @@
             </div>
 
             <div class="text-right shrink-0">
-              <div class="text-xl sm:text-2xl font-extrabold ${scoreColor} leading-none">
-                ${scorePrefix}${item.score}<span class="text-xs sm:text-sm ml-0.5 font-bold">回</span>
+              <div class="font-num text-xl sm:text-2xl font-extrabold ${scoreColor} leading-none">
+                ${scorePrefix}${item.score}<span class="font-sans text-xs sm:text-sm ml-0.5 font-bold">回</span>
               </div>
               <div class="text-[10px] font-bold text-slate-400 mt-1">チャートを見る ›</div>
             </div>
@@ -1995,24 +2313,91 @@
 
       const totalScore = getPlayerTotal(player);
       const totalGrowth = getPlayerTotalGrowth(player);
-
       const sortedByTotal = [...state.players].sort((a, b) => getPlayerTotal(b) - getPlayerTotal(a));
       const rank = sortedByTotal.findIndex(p => p.id === player.id) + 1;
+
+      const rankInfo = getPlayerRankInfo(totalScore);
+      const rankObj = rankInfo.current;
+      const tProfile = computeTScoreProfile(player);
+
+      // 選手カード（ステータスカード）の更新
+      const statusCard = document.getElementById('player-status-card');
+      if (statusCard) {
+        statusCard.className = `player-status-card ${rankObj.cardClass} p-4 sm:p-6 space-y-4`;
+      }
+      const rankBadge = document.getElementById('card-rank-badge');
+      if (rankBadge) {
+        rankBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold tracking-wide ${rankObj.badgeClass}`;
+      }
+      const rankIconEl = document.getElementById('card-rank-icon');
+      const rankNameEl = document.getElementById('card-rank-name');
+      const rankEnEl = document.getElementById('card-rank-en');
+      if (rankIconEl) rankIconEl.textContent = rankObj.icon;
+      if (rankNameEl) rankNameEl.textContent = rankObj.name;
+      if (rankEnEl) rankEnEl.textContent = rankObj.enLabel;
+
+      const avatarEl = document.getElementById('card-player-avatar');
+      const nameEl = document.getElementById('card-player-name');
+      const gradeEl = document.getElementById('card-player-grade');
+      const totalAccentEl = document.getElementById('card-total-accent');
+      if (avatarEl) avatarEl.textContent = player.avatar || '⚽';
+      if (nameEl) nameEl.textContent = player.name;
+      if (gradeEl) gradeEl.textContent = `小学${player.grade}年生`;
+      if (totalAccentEl) {
+        totalAccentEl.className = `font-num text-2xl sm:text-4xl font-black ${rankObj.accentTextClass} leading-none mt-0.5`;
+      }
 
       animateCountUp('mydata-total-score', totalScore);
       animateCountUp('mydata-total-growth', totalGrowth);
       animateCountUp('mydata-rank', rank);
 
-      renderRadarChart(player);
-
-      // 練習アドバイス（最も回数が少ない部位を提案）
+      // 最も得意な部位（トップスコアの部位）＆ 練習アドバイス
       const sortedParts = [...BODY_PARTS].map(part => ({
         part,
-        val: Number(player.best?.[part.id]) || 0
+        val: getPartScore(player.best, part.id)
       })).sort((a, b) => a.val - b.val);
 
       const weakest = sortedParts[0];
       const strongest = sortedParts[sortedParts.length - 1];
+
+      const topIconEl = document.getElementById('card-top-part-icon');
+      const topNameEl = document.getElementById('card-top-part-name');
+      const topScoreEl = document.getElementById('card-top-part-score');
+      if (strongest && strongest.val > 0) {
+        if (topIconEl) topIconEl.textContent = strongest.part.icon;
+        if (topNameEl) topNameEl.textContent = strongest.part.shortName;
+        if (topScoreEl) topScoreEl.textContent = strongest.val;
+      } else {
+        if (topIconEl) topIconEl.textContent = '⚽';
+        if (topNameEl) topNameEl.textContent = 'これから挑戦！';
+        if (topScoreEl) topScoreEl.textContent = '0';
+      }
+
+      // 次ランクへの進捗バー更新
+      const nextTextEl = document.getElementById('card-next-rank-text');
+      const nextPctEl = document.getElementById('card-next-rank-pct');
+      const nextBarEl = document.getElementById('card-next-rank-bar');
+      if (nextTextEl) {
+        if (rankInfo.next) {
+          nextTextEl.textContent = `${rankInfo.next.icon} ${rankInfo.next.name}まで あと${rankInfo.remaining}回`;
+        } else {
+          nextTextEl.textContent = '✨ MAX RANK 達成！すごい！';
+        }
+      }
+      if (nextPctEl) nextPctEl.textContent = `${rankInfo.progressPct}%`;
+      if (nextBarEl) {
+        nextBarEl.className = `h-full rounded-full ${rankObj.barClass} transition-all duration-700`;
+        nextBarEl.style.width = `${rankInfo.progressPct}%`;
+      }
+
+      // 凡例ドットの色もランクに連動
+      const legendDot = document.getElementById('chart-legend-dot');
+      if (legendDot) {
+        legendDot.className = `w-2.5 h-2.5 rounded-full ${rankObj.chartColors.dotBg} inline-block`;
+      }
+
+      renderRadarChart(player, rankObj, tProfile);
+
       const adviceEl = document.getElementById('practice-advice-text');
       if (adviceEl && weakest && strongest) {
         if (strongest.val === 0) {
@@ -2023,8 +2408,9 @@
       }
 
       // 10部位カード描画
-      partsGrid.innerHTML = BODY_PARTS.map((part, idx) => {
-        const bestVal = Number(player.best?.[part.id]) || 0;
+      partsGrid.innerHTML = tProfile.map((entry, idx) => {
+        const part = entry.part;
+        const bestVal = entry.rawScore;
         const growthVal = getPartGrowth(player, part.id);
         const isWeakest = weakest && weakest.part.id === part.id && strongest && strongest.val > 0;
 
@@ -2032,40 +2418,75 @@
           <div
             style="animation-delay: ${idx * 30}ms;"
             class="animate-card-pop rounded-2xl p-3 border-2 flex flex-col justify-between gap-1.5 ${
-              isWeakest
-                ? 'bg-amber-50/70 border-amber-300'
-                : 'bg-slate-50/70 border-slate-200/80'
+              entry.isCrown
+                ? 'bg-gradient-to-br from-amber-50/90 to-white border-amber-300 shadow-2xs'
+                : isWeakest
+                ? 'bg-amber-50/60 border-amber-200'
+                : 'bg-white border-slate-200/80'
             }"
           >
             <div class="flex items-center justify-between gap-1">
-              <span class="text-lg">${part.icon}</span>
+              <span class="text-lg">${entry.isCrown ? '👑' : part.icon}</span>
               ${
-                isWeakest
+                entry.isCrown
+                  ? `<span class="text-[9px] font-extrabold bg-amber-400 text-slate-900 px-1.5 py-0.5 rounded-full">TOPクラス</span>`
+                  : isWeakest
                   ? '<span class="text-[9px] font-extrabold bg-amber-400 text-slate-900 px-1.5 py-0.5 rounded-full">おすすめ練習</span>'
                   : growthVal > 0
-                  ? `<span class="text-[10px] font-extrabold text-amber-600 bg-amber-100 px-1.5 py-0.5 rounded-full">+${growthVal}回</span>`
-                  : '<span class="text-[10px] font-bold text-slate-400">+0回</span>'
+                  ? `<span class="font-num text-[10px] font-extrabold text-amber-600 bg-amber-100 px-1.5 py-0.5 rounded-full">+${growthVal}回</span>`
+                  : '<span class="font-num text-[10px] font-bold text-slate-400">+0回</span>'
               }
             </div>
             <div class="text-xs font-extrabold text-slate-700 truncate">${part.shortName}</div>
-            <div class="text-xl font-extrabold text-green-700 leading-none">
-              ${bestVal}<span class="text-xs font-bold text-slate-500 ml-0.5">回</span>
+            <div class="font-num text-xl font-extrabold text-green-700 leading-none">
+              ${bestVal}<span class="font-sans text-xs font-bold text-slate-500 ml-0.5">回</span>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function renderRadarChart(player) {
+    function renderRadarChart(player, rankObj, tProfile) {
       const canvas = document.getElementById('radar-chart');
       if (!canvas || typeof Chart === 'undefined') return;
 
       const ctx = canvas.getContext('2d');
-      const labels = BODY_PARTS.map(p => p.shortName);
-      const dataValues = BODY_PARTS.map(p => Number(player.best?.[p.id]) || 0);
-      const maxVal = Math.max(10, ...dataValues);
-      const suggestedMax = Math.ceil(maxVal / 10) * 10;
       const isMobile = window.innerWidth < 640;
+
+      // スマホで見切れないよう、長めのラベルは必要に応じて見やすく調整＋Tスコア70以上に👑付与
+      const labels = tProfile.map(item => {
+        const prefix = item.isCrown ? '👑' : '';
+        if (isMobile) {
+          const shortMap = {
+            'インステップ': ['イン', 'ステップ'],
+            'チョンチョン': ['チョン', 'チョン'],
+            'インサイド':   ['イン', 'サイド'],
+            'アウトサイド': ['アウト', 'サイド']
+          };
+          const mapped = shortMap[item.part.shortName];
+          if (mapped) {
+            return prefix ? [prefix + mapped[0], mapped[1]] : mapped;
+          }
+        }
+        return prefix ? `${prefix}${item.part.shortName}` : item.part.shortName;
+      });
+
+      const tValues = tProfile.map(item => item.tScore);
+      const averageLineValues = BODY_PARTS.map(() => T_SCORE_CONFIG.averageLine);
+
+      // ランクに応じた放射状グラデーション（中心→外側）を生成
+      const makeRadarGradient = (chart) => {
+        const { ctx: c, chartArea } = chart;
+        if (!chartArea) return rankObj.chartColors.mid;
+        const cx = (chartArea.left + chartArea.right) / 2;
+        const cy = (chartArea.top + chartArea.bottom) / 2;
+        const radius = Math.min(chartArea.width, chartArea.height) / 2;
+        const grad = c.createRadialGradient(cx, cy, radius * 0.08, cx, cy, Math.max(10, radius));
+        grad.addColorStop(0, rankObj.chartColors.center);
+        grad.addColorStop(0.55, rankObj.chartColors.mid);
+        grad.addColorStop(1, rankObj.chartColors.outer);
+        return grad;
+      };
 
       if (radarChartInstance) {
         radarChartInstance.destroy();
@@ -2077,55 +2498,111 @@
           labels,
           datasets: [
             {
-              label: `${player.name}の最高記録（回）`,
-              data: dataValues,
+              label: 'スクール平均（基準）',
+              data: averageLineValues,
               fill: true,
-              backgroundColor: 'rgba(22, 163, 74, 0.22)',
-              borderColor: 'rgb(22, 163, 74)',
+              backgroundColor: 'rgba(148, 163, 184, 0.07)',
+              borderColor: 'rgba(148, 163, 184, 0.72)',
+              borderWidth: 1.8,
+              borderDash: [5, 4],
+              pointRadius: 0,
+              pointHoverRadius: 0,
+              order: 2
+            },
+            {
+              label: `${player.name}の記録`,
+              data: tValues,
+              fill: true,
+              backgroundColor: (context) => makeRadarGradient(context.chart),
+              borderColor: rankObj.chartColors.border,
               borderWidth: 3,
-              pointBackgroundColor: 'rgb(245, 158, 11)',
+              pointBackgroundColor: tProfile.map(item => item.isCrown ? '#f59e0b' : rankObj.chartColors.point),
               pointBorderColor: '#ffffff',
               pointBorderWidth: 2,
-              pointRadius: isMobile ? 4 : 5,
-              pointHoverRadius: 7
+              pointRadius: tProfile.map(item => item.isCrown ? (isMobile ? 5.5 : 6.5) : (isMobile ? 4 : 5)),
+              pointHoverRadius: 8,
+              order: 1
             }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: {
+            padding: {
+              top: isMobile ? 6 : 12,
+              bottom: isMobile ? 6 : 12,
+              left: isMobile ? 10 : 18,
+              right: isMobile ? 10 : 18
+            }
+          },
+          animation: {
+            duration: 850,
+            easing: 'easeOutQuart'
+          },
           plugins: {
             legend: {
               display: false
             },
             tooltip: {
+              backgroundColor: 'rgba(15, 23, 42, 0.92)',
+              titleFont: {
+                family: '"M PLUS Rounded 1c", sans-serif',
+                size: 13,
+                weight: 'bold'
+              },
+              bodyFont: {
+                family: '"Outfit", "M PLUS Rounded 1c", sans-serif',
+                size: 13,
+                weight: 'bold'
+              },
+              padding: 12,
+              cornerRadius: 14,
+              displayColors: true,
               callbacks: {
-                label: (context) => ` ${context.parsed.r} 回`
+                title: (items) => {
+                  const idx = items[0]?.dataIndex ?? 0;
+                  const entry = tProfile[idx];
+                  if (!entry) return '';
+                  return `${entry.isCrown ? '👑 ' : ''}${entry.part.icon} ${entry.part.shortName}`;
+                },
+                label: (context) => {
+                  const entry = tProfile[context.dataIndex];
+                  if (!entry) return '';
+                  if (context.datasetIndex === 0) {
+                    return ` スクール平均（Tスコア：${T_SCORE_CONFIG.averageLine}）`;
+                  }
+                  return ` 最高きろく：${entry.rawScore}回（Tスコア：${entry.tScore}）`;
+                }
               }
             }
           },
           scales: {
             r: {
-              min: 0,
-              suggestedMax,
+              min: T_SCORE_CONFIG.minScore,
+              max: T_SCORE_CONFIG.maxScore,
+              beginAtZero: false,
               ticks: {
-                stepSize: Math.max(2, Math.ceil(suggestedMax / 5)),
+                stepSize: 15,
                 backdropColor: 'transparent',
-                color: '#64748b',
+                color: '#94a3b8',
                 font: {
-                  family: '"M PLUS Rounded 1c", sans-serif',
-                  size: isMobile ? 9 : 11,
-                  weight: 'bold'
-                }
+                  family: '"Outfit", sans-serif',
+                  size: isMobile ? 9 : 10,
+                  weight: '700'
+                },
+                callback: (val) => (val === 50 ? '平均' : `${val}`)
               },
               grid: {
-                color: 'rgba(148, 163, 184, 0.3)'
+                color: 'rgba(148, 163, 184, 0.25)',
+                circular: false
               },
               angleLines: {
-                color: 'rgba(148, 163, 184, 0.35)'
+                color: 'rgba(148, 163, 184, 0.28)'
               },
               pointLabels: {
-                color: '#1e293b',
+                padding: isMobile ? 5 : 10,
+                color: (ctx) => (tProfile[ctx.index]?.isCrown ? '#b45309' : '#1e293b'),
                 font: {
                   family: '"M PLUS Rounded 1c", sans-serif',
                   size: isMobile ? 10 : 12,
