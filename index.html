@@ -1123,7 +1123,8 @@
     /**
      * =========================================================
      * 【調整用設定①】選手ランクのしきい値 ＆ デザイン設定
-     * ※ minTotal（全10部位の合計回数）を変更するだけでランク基準を調整できます
+     * ※ 目標回数が設定されている場合は minGoalPct（全部位の平均目標達成率 0〜100%）で判定します
+     * ※ 目標回数が未設定（すべて0）のときは minTotal（全10部位の合計回数）で自動判定します
      * =========================================================
      */
     const PLAYER_RANKS = [
@@ -1132,6 +1133,7 @@
         name: 'レインボー',
         enLabel: 'RAINBOW',
         icon: '🌈',
+        minGoalPct: 100,
         minTotal: 3000,
         cardClass: 'player-card-rainbow',
         badgeClass: 'bg-gradient-to-r from-fuchsia-500 via-amber-400 to-cyan-500 text-white shadow-sm',
@@ -1151,6 +1153,7 @@
         name: 'ゴールド',
         enLabel: 'GOLD',
         icon: '🥇',
+        minGoalPct: 75,
         minTotal: 1000,
         cardClass: 'player-card-gold',
         badgeClass: 'bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-slate-900 shadow-sm',
@@ -1170,6 +1173,7 @@
         name: 'シルバー',
         enLabel: 'SILVER',
         icon: '🥈',
+        minGoalPct: 40,
         minTotal: 300,
         cardClass: 'player-card-silver',
         badgeClass: 'bg-gradient-to-r from-slate-200 via-slate-100 to-slate-300 text-slate-800 border border-slate-300 shadow-2xs',
@@ -1189,6 +1193,7 @@
         name: 'ブロンズ',
         enLabel: 'BRONZE',
         icon: '🥉',
+        minGoalPct: 0,
         minTotal: 0,
         cardClass: 'player-card-bronze',
         badgeClass: 'bg-gradient-to-r from-orange-200 via-amber-200 to-orange-300 text-amber-950 border border-orange-300/80',
@@ -1677,23 +1682,77 @@
     }
 
     /**
-     * 合計回数から現在の選手ランクと次ランク進捗を取得
+     * 部位ごとの目標回数に対する選手の達成率（0〜100%）を算出
      */
-    function getPlayerRankInfo(totalScore) {
-      // PLAYER_RANKS は minTotal の降順
+    function getPlayerGoalProgress(player) {
+      const goalParts = BODY_PARTS.filter(p => getPartGoal(p.id) > 0);
+      if (goalParts.length === 0) {
+        return { hasGoals: false, avgPct: 0, clearedCount: 0, totalGoalParts: 0 };
+      }
+
+      let ratioSum = 0;
+      let clearedCount = 0;
+      goalParts.forEach(part => {
+        const goal = getPartGoal(part.id);
+        const best = getPartScore(player?.best, part.id);
+        const ratio = Math.min(1, best / goal);
+        ratioSum += ratio;
+        if (best >= goal) clearedCount += 1;
+      });
+
+      const rawPct = (ratioSum / goalParts.length) * 100;
+      const avgPct = clearedCount === goalParts.length
+        ? 100
+        : Math.min(99, Math.round(rawPct));
+
+      return {
+        hasGoals: true,
+        avgPct,
+        clearedCount,
+        totalGoalParts: goalParts.length
+      };
+    }
+
+    /**
+     * 目標達成率（未設定時は合計回数）から現在の選手ランクと次ランク進捗を取得
+     */
+    function getPlayerRankInfo(player) {
+      const goalProg = getPlayerGoalProgress(player);
+
+      if (goalProg.hasGoals) {
+        const pct = goalProg.avgPct;
+        const currentIdx = PLAYER_RANKS.findIndex(r => pct >= r.minGoalPct);
+        const safeIdx = currentIdx >= 0 ? currentIdx : PLAYER_RANKS.length - 1;
+        const current = PLAYER_RANKS[safeIdx];
+        const next = safeIdx > 0 ? PLAYER_RANKS[safeIdx - 1] : null;
+        const remainingPct = next ? Math.max(1, next.minGoalPct - pct) : 0;
+
+        return {
+          mode: 'goal',
+          current,
+          next,
+          progressPct: pct,
+          remainingPct,
+          clearedCount: goalProg.clearedCount,
+          totalGoalParts: goalProg.totalGoalParts
+        };
+      }
+
+      // 目標回数が未設定の場合は従来の合計回数基準にフォールバック
+      const totalScore = getPlayerTotal(player);
       const currentIdx = PLAYER_RANKS.findIndex(r => totalScore >= r.minTotal);
       const safeIdx = currentIdx >= 0 ? currentIdx : PLAYER_RANKS.length - 1;
       const current = PLAYER_RANKS[safeIdx];
       const next = safeIdx > 0 ? PLAYER_RANKS[safeIdx - 1] : null;
 
       if (!next) {
-        return { current, next: null, remaining: 0, progressPct: 100 };
+        return { mode: 'total', current, next: null, remaining: 0, progressPct: 100 };
       }
       const span = Math.max(1, next.minTotal - current.minTotal);
       const progressed = Math.max(0, totalScore - current.minTotal);
       const progressPct = Math.min(100, Math.round((progressed / span) * 100));
       const remaining = Math.max(0, next.minTotal - totalScore);
-      return { current, next, remaining, progressPct };
+      return { mode: 'total', current, next, remaining, progressPct };
     }
 
     /**
@@ -2401,7 +2460,7 @@
       const sortedByTotal = [...state.players].sort((a, b) => getPlayerTotal(b) - getPlayerTotal(a));
       const rank = sortedByTotal.findIndex(p => p.id === player.id) + 1;
 
-      const rankInfo = getPlayerRankInfo(totalScore);
+      const rankInfo = getPlayerRankInfo(player);
       const rankObj = rankInfo.current;
       const tProfile = computeTScoreProfile(player);
 
@@ -2463,10 +2522,18 @@
       const nextPctEl = document.getElementById('card-next-rank-pct');
       const nextBarEl = document.getElementById('card-next-rank-bar');
       if (nextTextEl) {
-        if (rankInfo.next) {
-          nextTextEl.textContent = `${rankInfo.next.icon} ${rankInfo.next.name}まで あと${rankInfo.remaining}回`;
+        if (rankInfo.mode === 'goal') {
+          if (rankInfo.next) {
+            nextTextEl.textContent = `🎯 目標達成率（${rankInfo.next.icon}${rankInfo.next.name}まであと${rankInfo.remainingPct}% / ${rankInfo.clearedCount}/${rankInfo.totalGoalParts}クリア）`;
+          } else {
+            nextTextEl.textContent = `✨ 全目標クリア！（${rankInfo.clearedCount}/${rankInfo.totalGoalParts}部位）MAX RANK！`;
+          }
         } else {
-          nextTextEl.textContent = '✨ MAX RANK 達成！すごい！';
+          if (rankInfo.next) {
+            nextTextEl.textContent = `${rankInfo.next.icon} ${rankInfo.next.name}まで あと${rankInfo.remaining}回`;
+          } else {
+            nextTextEl.textContent = '✨ MAX RANK 達成！すごい！';
+          }
         }
       }
       if (nextPctEl) nextPctEl.textContent = `${rankInfo.progressPct}%`;
