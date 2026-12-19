@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>フィルーラ リフティングチャレンジ</title>
+  <!-- ホーム画面アイコン / PWA 設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="フィルーラ" />
+  <meta name="theme-color" content="#15803d" />
+  <link id="app-favicon" rel="icon" type="image/png" href="" />
+  <link id="app-apple-touch-icon" rel="apple-touch-icon" sizes="192x192" href="" />
+  <link id="app-manifest" rel="manifest" href="" />
   <!-- Google Fonts: 小学生にも読みやすい丸ゴシックフォント ＆ 数字用欧文フォント(Outfit) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -263,9 +271,11 @@
     <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2">
       <!-- アプリタイトル ＆ フィルーラ公式エンブレム -->
       <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-        <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-black border-2 border-amber-400 p-0.5 sm:p-1 flex items-center justify-center shadow-md shrink-0 animate-emblem">
+        <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-black border-2 border-amber-400 p-0.5 sm:p-1 flex items-center justify-center shadow-md shrink-0 animate-emblem overflow-hidden">
+          <!-- カスタムアプリアイコン（写真設定時のみ表示） -->
+          <img id="header-custom-icon" src="" alt="アプリアイコン" class="hidden w-full h-full object-cover rounded-[9px] sm:rounded-[12px]" />
           <!-- フィルーラ公式エンブレム（直接描画SVG） -->
-          <svg viewBox="0 0 240 245" class="w-full h-full" role="img" aria-label="Firula Futebol 公式エンブレム">
+          <svg id="header-default-svg" viewBox="0 0 240 245" class="w-full h-full" role="img" aria-label="Firula Futebol 公式エンブレム">
             <defs>
               <linearGradient id="hdr-gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="#b8892c" />
@@ -807,6 +817,76 @@
           </button>
         </div>
 
+        <!-- ホーム画面アイコン（アプリアイコン）の変更（管理者専用） -->
+        <div class="pt-3 border-t border-slate-100 space-y-3">
+          <div>
+            <h4 class="text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-1.5">
+              <span>🖼️</span>
+              <span>ホーム<ruby>画面<rt>がめん</rt></ruby>アイコンの<ruby>変更<rt>へんこう</rt></ruby></span>
+            </h4>
+            <p class="text-[11px] font-bold text-slate-500 mt-0.5 leading-relaxed">
+              好きな写真を選ぶと正方形に自動調整され、スマホのホーム画面アイコンやヘッダーのアイコンに反映されます。
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-3.5 bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+            <!-- ホーム画面風プレビュー -->
+            <div class="flex flex-col items-center gap-1 shrink-0">
+              <div class="w-16 h-16 rounded-2xl bg-black border-2 border-amber-400 shadow-md overflow-hidden flex items-center justify-center">
+                <img id="admin-icon-preview" src="" alt="アイコンプレビュー" class="hidden w-full h-full object-cover" />
+                <span id="admin-icon-preview-default" class="text-2xl">🛡️</span>
+              </div>
+              <span class="text-[10px] font-extrabold text-slate-500">フィルーラ</span>
+            </div>
+
+            <div class="flex-1 w-full space-y-2">
+              <input
+                type="file"
+                id="app-icon-file-input"
+                accept="image/*"
+                onchange="handleAppIconSelect(event)"
+                class="hidden"
+              />
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onclick="document.getElementById('app-icon-file-input')?.click()"
+                  class="flex-1 min-w-[120px] py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border-2 border-slate-300 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all active:scale-95"
+                >
+                  <span>📷</span>
+                  <span>写真を選ぶ</span>
+                </button>
+                <button
+                  type="button"
+                  id="save-app-icon-btn"
+                  onclick="saveAppIcon()"
+                  disabled
+                  class="flex-1 min-w-[130px] py-2.5 px-3 rounded-xl bg-gradient-to-r from-green-600 to-emerald-600 disabled:opacity-40 text-white font-extrabold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 transition-all active:scale-95"
+                >
+                  <span>💾</span>
+                  <span>アイコンを保存</span>
+                </button>
+              </div>
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span id="admin-icon-status" class="text-[11px] font-bold text-slate-500">
+                  現在：公式エンブレム
+                </span>
+                <button
+                  type="button"
+                  onclick="resetAppIcon()"
+                  class="text-[11px] font-extrabold text-rose-600 hover:text-rose-700 underline cursor-pointer"
+                >
+                  元のエンブレムに戻す
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-[10px] sm:text-[11px] font-bold text-slate-400 leading-relaxed">
+            💡 すでにスマホのホーム画面に追加済みの場合は、一度ホーム画面のアイコンを削除してから、もう一度「共有 ＞ ホーム画面に追加」を行うと新しい写真に切り替わります。
+          </p>
+        </div>
+
         <!-- 部位ごとの目標回数設定（管理者専用） -->
         <div class="pt-3 border-t border-slate-100 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -1118,6 +1198,7 @@
     const DB_ROOT_PATH = 'firula_lifting_v1';
     const STORAGE_BACKUP_KEY = 'firula_lifting_backup_v1';
     const STORAGE_GOALS_KEY = 'firula_lifting_goals_v1';
+    const STORAGE_APP_ICON_KEY = 'firula_lifting_app_icon_v1';
     const STORAGE_SELECTED_KEY = 'firula_lifting_selected_player_v1';
 
     /**
@@ -1329,6 +1410,8 @@
     let state = {
       players: [],
       partGoals: {},         // 部位ごとの目標回数 { [partId]: number }
+      appIconDataUrl: '',    // 保存済みカスタムホーム画面アイコン（Data URL）
+      pendingAppIconDataUrl: '', // プレビュー中の未保存アイコン
       selectedPlayerId: localStorage.getItem(STORAGE_SELECTED_KEY) || 'p1',
       activeTab: 'ranking',
       rankingMode: 'growth', // 'growth' | 'total' | 'part'
@@ -1471,6 +1554,11 @@
       try {
         localStorage.setItem(STORAGE_BACKUP_KEY, JSON.stringify(state.players));
         localStorage.setItem(STORAGE_GOALS_KEY, JSON.stringify(state.partGoals || {}));
+        if (state.appIconDataUrl) {
+          localStorage.setItem(STORAGE_APP_ICON_KEY, state.appIconDataUrl);
+        } else {
+          localStorage.removeItem(STORAGE_APP_ICON_KEY);
+        }
         if (state.selectedPlayerId) {
           localStorage.setItem(STORAGE_SELECTED_KEY, state.selectedPlayerId);
         }
@@ -1480,6 +1568,15 @@
     }
 
     function loadLocalBackup() {
+      try {
+        const savedIcon = localStorage.getItem(STORAGE_APP_ICON_KEY);
+        if (savedIcon && savedIcon.startsWith('data:image/')) {
+          state.appIconDataUrl = savedIcon;
+        }
+      } catch (e) {
+        console.warn('LocalStorage icon read skipped:', e);
+      }
+      applyAppIcon(state.appIconDataUrl);
       try {
         const rawGoals = localStorage.getItem(STORAGE_GOALS_KEY);
         if (rawGoals) {
@@ -1512,6 +1609,230 @@
 
     function getGoalsRef() {
       return rtdb.ref(`${DB_ROOT_PATH}/goals`);
+    }
+
+    function getAppIconRef() {
+      return rtdb.ref(`${DB_ROOT_PATH}/settings/appIcon`);
+    }
+
+    /**
+     * ホーム画面アイコン・ファビコン・Web App Manifest・ヘッダーアイコンの一括反映
+     */
+    let currentManifestBlobUrl = null;
+    function applyAppIcon(dataUrl) {
+      const hasCustom = Boolean(dataUrl && dataUrl.startsWith('data:image/'));
+      const headerImg = document.getElementById('header-custom-icon');
+      const headerSvg = document.getElementById('header-default-svg');
+
+      if (hasCustom) {
+        if (headerImg) {
+          headerImg.src = dataUrl;
+          headerImg.classList.remove('hidden');
+        }
+        headerSvg?.classList.add('hidden');
+      } else {
+        if (headerImg) {
+          headerImg.src = '';
+          headerImg.classList.add('hidden');
+        }
+        headerSvg?.classList.remove('hidden');
+      }
+
+      // デフォルト時はヘッダーの公式SVGを Data URL 化して使用
+      let iconHref = dataUrl;
+      if (!hasCustom && headerSvg) {
+        try {
+          const svgMarkup = new XMLSerializer().serializeToString(headerSvg);
+          iconHref = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
+        } catch (e) {
+          iconHref = '';
+        }
+      }
+
+      const faviconEl = document.getElementById('app-favicon');
+      const appleIconEl = document.getElementById('app-apple-touch-icon');
+      if (faviconEl && iconHref) {
+        faviconEl.href = iconHref;
+        faviconEl.type = hasCustom ? 'image/jpeg' : 'image/svg+xml';
+      }
+      if (appleIconEl && iconHref) {
+        appleIconEl.href = iconHref;
+      }
+
+      // Android / Chrome 向けの Web App Manifest を動的生成
+      const manifestEl = document.getElementById('app-manifest');
+      if (manifestEl && iconHref) {
+        try {
+          if (currentManifestBlobUrl) {
+            URL.revokeObjectURL(currentManifestBlobUrl);
+          }
+          const manifestObj = {
+            name: 'フィルーラ リフティングチャレンジ',
+            short_name: 'フィルーラ',
+            start_url: window.location.href,
+            display: 'standalone',
+            background_color: '#f8fafc',
+            theme_color: '#15803d',
+            icons: [
+              {
+                src: iconHref,
+                sizes: '192x192',
+                type: hasCustom ? 'image/jpeg' : 'image/svg+xml',
+                purpose: 'any maskable'
+              }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          currentManifestBlobUrl = URL.createObjectURL(blob);
+          manifestEl.href = currentManifestBlobUrl;
+        } catch (e) {
+          console.warn('Manifest generation skipped:', e);
+        }
+      }
+
+      updateAdminIconPreviewUI();
+    }
+
+    function updateAdminIconPreviewUI() {
+      const previewImg = document.getElementById('admin-icon-preview');
+      const previewDef = document.getElementById('admin-icon-preview-default');
+      const statusEl = document.getElementById('admin-icon-status');
+      const saveBtn = document.getElementById('save-app-icon-btn');
+
+      const displayUrl = state.pendingAppIconDataUrl || state.appIconDataUrl;
+      if (displayUrl && displayUrl.startsWith('data:image/')) {
+        if (previewImg) {
+          previewImg.src = displayUrl;
+          previewImg.classList.remove('hidden');
+        }
+        previewDef?.classList.add('hidden');
+      } else {
+        if (previewImg) {
+          previewImg.src = '';
+          previewImg.classList.add('hidden');
+        }
+        previewDef?.classList.remove('hidden');
+      }
+
+      if (saveBtn) {
+        saveBtn.disabled = !state.pendingAppIconDataUrl;
+      }
+      if (statusEl) {
+        if (state.pendingAppIconDataUrl) {
+          statusEl.textContent = 'プレビュー中：「アイコンを保存」で反映されます';
+        } else if (state.appIconDataUrl) {
+          statusEl.textContent = '現在：カスタム写真アイコンを設定中';
+        } else {
+          statusEl.textContent = '現在：公式エンブレム';
+        }
+      }
+    }
+
+    function handleAppIconSelect(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast('⚠️', '画像ファイル（JPG / PNG など）を選んでください');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 192;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+
+          // 中央から正方形にトリミングして描画
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, size, size);
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+          let quality = 0.86;
+          let dataUrl = canvas.toDataURL('image/jpeg', quality);
+          while (dataUrl.length > 140000 && quality > 0.4) {
+            quality -= 0.1;
+            dataUrl = canvas.toDataURL('image/jpeg', quality);
+          }
+
+          state.pendingAppIconDataUrl = dataUrl;
+          updateAdminIconPreviewUI();
+          showToast('📷', '写真を読み込みました！「アイコンを保存」を押してください');
+        };
+        img.onerror = () => {
+          showToast('⚠️', '画像の読み込みに失敗しました');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveAppIcon() {
+      if (!isAdminUser) {
+        showToast('🔒', 'アイコンの変更は管理者ログイン中のみ実行できます');
+        return;
+      }
+      if (!state.pendingAppIconDataUrl) {
+        showToast('⚠️', '先に写真を選んでください');
+        return;
+      }
+
+      const nextIcon = state.pendingAppIconDataUrl;
+      if (isCloudReady && rtdb) {
+        try {
+          lastLocalWriteTime = Date.now();
+          await getAppIconRef().set(nextIcon);
+        } catch (e) {
+          console.error('Failed to save app icon:', e);
+          showToast('⚠️', 'アイコンの保存に失敗しました（管理者権限を確認してください）');
+          return;
+        }
+      }
+
+      state.appIconDataUrl = nextIcon;
+      state.pendingAppIconDataUrl = '';
+      const fileInput = document.getElementById('app-icon-file-input');
+      if (fileInput) fileInput.value = '';
+      saveLocalBackup();
+      applyAppIcon(state.appIconDataUrl);
+      showToast('🖼️', 'ホーム画面アイコンを保存しました！');
+    }
+
+    function resetAppIcon() {
+      if (!isAdminUser) {
+        showToast('🔒', 'この操作は管理者ログイン中のみ実行できます');
+        return;
+      }
+      openConfirmModal(
+        'アイコンを元に戻す',
+        'ホーム画面アイコンを元のフィルーラ公式エンブレムに戻してもよろしいですか？',
+        async () => {
+          if (isCloudReady && rtdb) {
+            try {
+              lastLocalWriteTime = Date.now();
+              await getAppIconRef().remove();
+            } catch (e) {
+              console.error('Failed to reset app icon:', e);
+              showToast('⚠️', 'アイコンのリセットに失敗しました');
+              return;
+            }
+          }
+
+          state.appIconDataUrl = '';
+          state.pendingAppIconDataUrl = '';
+          const fileInput = document.getElementById('app-icon-file-input');
+          if (fileInput) fileInput.value = '';
+          saveLocalBackup();
+          applyAppIcon('');
+          showToast('↩️', '公式エンブレムに戻しました');
+        }
+      );
     }
 
     function getPartGoal(partId) {
@@ -1569,6 +1890,12 @@
             });
           }
           state.partGoals = loadedGoals;
+
+          const loadedIcon = (data.settings && typeof data.settings.appIcon === 'string' && data.settings.appIcon.startsWith('data:image/'))
+            ? data.settings.appIcon
+            : '';
+          state.appIconDataUrl = loadedIcon;
+          applyAppIcon(loadedIcon);
 
           if (!isFirstSnapshot && Date.now() - lastLocalWriteTime > 2000) {
             showToast('📡', '他のスマホから記録が更新されました！');
@@ -2839,8 +3166,9 @@
         }).join('');
       }
 
-      // 登録済み選手管理リスト・目標回数設定フォーム（管理者のみ描画）
+      // 登録済み選手管理リスト・目標回数設定・アイコンプレビュー（管理者のみ描画）
       if (!isAdminUser) return;
+      updateAdminIconPreviewUI();
 
       const goalsGridEl = document.getElementById('admin-goals-grid');
       if (goalsGridEl) {
